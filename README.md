@@ -1,0 +1,29 @@
+# repo-kit
+
+Claude Code and Codex plugins for working in a git repository with AI agents.
+
+| Plugin | Does |
+| --- | --- |
+| [`repo-tools`](plugins/repo-tools/README.md) | links a project to the other repositories it works with (`context.json`, `.env`, a section in `AGENTS.md`), and opens any of them from the terminal |
+
+## Install
+
+```bash
+claude plugin marketplace add rubijn/repo-kit-marketplace
+claude plugin install repo-tools@repo-kit
+# restart Claude Code
+```
+
+Codex reads the same catalog:
+
+```bash
+codex plugin marketplace add rubijn/repo-kit-marketplace
+codex plugin add repo-tools@repo-kit
+```
+
+Each skill folder is self-contained, so one skill can also be copied alone into
+`~/.claude/skills/` or vendored into another marketplace.
+
+## Licence
+
+MIT, see [`LICENSE`](LICENSE).

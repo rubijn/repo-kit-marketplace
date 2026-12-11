@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+.cache/
+# local list of strings that must never be published (see tools/validate.py)
+.leak-patterns

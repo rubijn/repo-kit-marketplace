@@ -1,0 +1,35 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "repo-kit",
+  "owner": {
+    "name": "rubijn",
+    "url": "https://github.com/rubijn"
+  },
+  "metadata": {
+    "description": "Plugins for working in a git repository with AI agents",
+    "version": "0.1.0"
+  },
+  "renames": {},
+  "plugins": [
+    {
+      "name": "repo-tools",
+      "displayName": "Repo tools",
+      "description": "Link a project to the other repositories it works with, and open any of them from the terminal.",
+      "version": "0.1.0",
+      "author": {
+        "name": "rubijn",
+        "url": "https://github.com/rubijn"
+      },
+      "homepage": "https://github.com/rubijn/repo-kit-marketplace/tree/main/plugins/repo-tools",
+      "license": "MIT",
+      "category": "development",
+      "keywords": [
+        "git",
+        "multi-repo",
+        "linked-repos",
+        "agents-md"
+      ],
+      "source": "./plugins/repo-tools"
+    }
+  ]
+}

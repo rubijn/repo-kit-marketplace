@@ -1,0 +1,99 @@
+# AGENTS.md
+
+Instructions for AI agents working in `repo-kit-marketplace`. Read this file in full before
+changing anything. `CLAUDE.md` imports it.
+
+## What this repo is
+
+A public Claude Code and Codex plugin marketplace. `.claude-plugin/marketplace.json` is the
+catalog (name `repo-kit`); each directory under `plugins/` is one plugin, installable on its own:
+
+| Plugin | Does |
+| --- | --- |
+| `repo-tools` | links a project to other repositories and opens them from the terminal (`linked-repos`) |
+
+Scope: tools for working in a git repository with agents. A skill that needs something else to
+make sense (a notes vault, a knowledge base, one company's systems) does not belong here.
+
+## The repo is public: no leaks
+
+Nothing here may name an employer, a customer, an internal system, a person's machine or an
+e-mail address. Examples use neutral names (`billing-api`, `git.example.com`). No reference to
+the decision records of another repository: when a rule matters, write it here, in the skill or
+its `references/`.
+
+`python3 tools/validate.py` enforces generic patterns and, locally, the private patterns of
+`.leak-patterns` (gitignored). Never copy those patterns into a tracked file.
+
+## Commands
+
+```bash
+python3 tools/sync-shared.py                     # copy shared/ into the skills
+python3 tools/validate.py                        # house checks + leak gate
+python3 -I -m unittest discover -s tools/tests -t tools/tests   # the configuration resolver
+claude plugin validate . --strict                # the catalog
+claude plugin validate plugins/<name> --strict   # one plugin
+python3 -m unittest discover -s plugins/repo-tools/skills/linked-repos/scripts/tests   # one skill's tests
+```
+
+Test end to end without pushing:
+
+```bash
+claude plugin marketplace add "$PWD" --scope local
+claude plugin install <plugin>@repo-kit
+# restart Claude Code
+```
+
+## Rules
+
+- **A skill folder is self-contained.** Other marketplaces vendor skills from here one at a
+  time, so a skill never imports or runs a file outside its own folder. It references its files
+  through `${CLAUDE_SKILL_DIR}`, never `${CLAUDE_PLUGIN_ROOT}`, never a hardcoded path.
+- **Shared files** live once under `shared/` and are copied into each skill that needs them by
+  `tools/sync-shared.py`. Never edit a copy inside a skill.
+- **A skill never names its own plugin.** Write "the `linked-repos` skill", not
+  `/repo-tools:linked-repos`: vendored elsewhere, the prefix is different. Only a plugin's
+  `README.md` shows the full slash command.
+- **Skills only, no `commands/`.** A skill uses `allowed-tools`; an agent uses `tools`.
+- **A skill's `description` is its trigger contract**: when it applies, not what it is. No
+  `<` or `>` in it (write `{topic}`). The folder name and the frontmatter `name` must match.
+- **Bump the version for any change to a plugin**, in the same commit: its `plugin.json`,
+  its catalog entry (both must agree) and a section of its `CHANGELOG.md`. Clients load a
+  cache keyed by version; an unbumped change is invisible.
+- **The plugin `name` is an immutable slug.** Relabel with `displayName`.
+- **Third-party skills are never copied here.** They are dependencies, listed in the plugin
+  README with their source and licence.
+- **Scripts use the Python standard library only**, and each skill with scripts has tests
+  under `scripts/tests/`.
+
+## Configuration: one convention
+
+The full reference is `shared/references/config.md`, copied into each skill's `references/`.
+The rules a change must keep:
+
+- **Settings** (paths, ids, URLs, switches) are flat `UPPER_SNAKE_CASE` keys of a `config.json`,
+  prefixed with the skill's name. User files, lowest precedence first:
+  `~/.config/ai/repo-kit/config.json` (marketplace), `~/.config/ai/repo-kit/<plugin>/config.json`,
+  `~/.config/ai/repo-kit/<plugin>/<skill>/config.json`. A plugin may ship defaults in
+  `<plugin>/config.json` and `<plugin>/skills/<skill>/config.json`. The environment, then a
+  script argument, override them.
+- **Secrets** (token, API key, password) are never settings: one JSON file per service, mode 600,
+  `~/.config/ai/<service>/default.json`, filled by the user in their own editor. A secret-shaped
+  key in a `config.json` is an error; `tools/validate.py` fails a shipped one. No component asks
+  for a secret in chat, prints one, or reads such a file with `cat`, `source` or `Read`.
+- **One resolver**: `shared/scripts/ai_config.py` (stdlib only; `load`, `secrets`, CLI `set`,
+  `init`, `check`, `path`), copied by `tools/sync-shared.py` into the `scripts/` of every skill
+  that reads configuration; its tests are `tools/tests/test_ai_config.py`. It is the same file
+  as in `rubijn/scouting-marketplace`: change it there too, or not at all. A skill calls it
+  through a thin script of its own that fixes the three names and passes
+  `plugin_dir=<its plugin>` (`linked_config.py` is the model). A new key is added to the table
+  of `config.md` in the same commit.
+- **The names never change.** A skill reads `repo-kit/<plugin>/<skill>` even when it is vendored
+  into another marketplace, so a user's settings follow the skill.
+- **State** (caches, generated files) goes to `~/.local/state/ai/repo-kit/<plugin>/<skill>/`,
+  never next to the settings.
+
+## Git
+
+Work on a branch, never on `main`: `git switch --no-track -c <branch> origin/main`, and push
+with an explicit refspec, `git push -u origin <branch>:refs/heads/<branch>`.
