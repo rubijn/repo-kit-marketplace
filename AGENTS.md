@@ -10,7 +10,7 @@ catalog (name `repo-kit`); each directory under `plugins/` is one plugin, instal
 
 | Plugin | Does |
 | --- | --- |
-| `repo-tools` | links a project to other repositories and opens them from the terminal (`linked-repos`); deletes merged worktrees and branches (`worktree-cleanup`); commits and opens a merge or pull request (`commit`, `commit-mr`) |
+| `repo-tools` | links a project to other repositories and opens them from the terminal (`linked-repos`); deletes merged worktrees and branches (`worktree-cleanup`); commits and opens a merge or pull request (`commit`, `commit-mr`); moves a project with its Claude Code state (`claude-move`) |
 | `session` | says where the project stands (`whereami`), resumes from a handoff memo (`resume`), puts pending decisions to the user one dialog each (`ask-decisions`) |
 | `conventions` | checks a repository against a layout made for agents, migrates it or sets it up (`repo-layout`) |
 | `explain` | explains a topic, a repository or code as a text, a diagram page or a web page (`explain-text`, `explain-diagram`, `explain-webpage`) |

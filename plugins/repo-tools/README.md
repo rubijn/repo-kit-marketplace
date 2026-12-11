@@ -1,7 +1,7 @@
 # repo-tools
 
-Tools for a project that works with other git repositories, for keeping a clone tidy, and for
-shipping a change.
+Tools for a project that works with other git repositories, for keeping a clone tidy, for
+shipping a change, and for moving a project on disk.
 
 ```bash
 /plugin install repo-tools --marketplace rubijn/repo-kit-marketplace
@@ -16,8 +16,9 @@ shipping a change.
 | `/repo-tools:worktree-cleanup install` | puts the same check on `PATH` as `git wt-clean` |
 | `/repo-tools:commit` | writes a Conventional Commits message from the current diff and commits after your approval |
 | `/repo-tools:commit-mr` | commits, pushes the branch and opens a GitLab merge request or a GitHub pull request, after one confirmation |
+| `/repo-tools:claude-move {source} {dest}` | moves a project directory and repoints Claude Code's local state at the new path, after a dry run and your confirmation |
 
-`commit` can start on its own when you ask for a commit; the three others are slash-only. Every
+`commit` can start on its own when you ask for a commit; the four others are slash-only. Every
 write, deletion, push or request is shown first.
 
 ## linked-repos
@@ -89,6 +90,34 @@ request is open for the branch; otherwise it prints the URL the push returned.
 
 The message rules are in `skills/commit/references/commit-message.md`. A repository's own
 instructions win over them.
+
+## claude-move
+
+Claude Code keys its local state by absolute path. After a plain `mv`, `claude --resume` comes
+up empty, auto-memory disappears and the trust prompt returns. `claude-move` moves the directory,
+then:
+
+- renames the state folders under `~/.claude/projects/`, for the project and for every
+  subdirectory that has its own, and rewrites the old path inside (transcripts, tool results,
+  auto-memory);
+- remaps the per-project block of `~/.claude.json` (trust, allowed tools, MCP servers);
+- rewrites `~/.claude/history.jsonl`, `settings.json`, `settings.local.json` and the plugin
+  registries.
+
+The destination follows `mv`: an existing directory means "move into it". Every rewritten file
+is first copied to `~/.claude/backups/claude-move-<timestamp>/`. A path that only shares a
+prefix with the source (`app2` beside `app`) is left alone. Files inside the project that name
+the old path (`CLAUDE.md`, `.mcp.json`, `.claude/settings*.json`) are listed, not edited.
+
+It refuses while a Claude session runs inside the source, the current one included: run it from
+a session started elsewhere, or run the script from a terminal:
+
+```bash
+python3 skills/claude-move/scripts/claude_move.py <source> <dest>           # dry run
+python3 skills/claude-move/scripts/claude_move.py <source> <dest> --apply
+```
+
+Requirements: Python 3.10 or later, standard library only.
 
 ## GitLab access
 

@@ -1,8 +1,8 @@
 {
   "name": "repo-tools",
   "displayName": "Repo tools",
-  "version": "0.3.0",
-  "description": "Link a project to the other repositories it works with, clean up merged worktrees and branches, and ship a change from commit to merge or pull request.",
+  "version": "0.4.0",
+  "description": "Link a project to the other repositories it works with, clean up merged worktrees and branches, ship a change from commit to merge or pull request, and move a project without losing its Claude Code state.",
   "author": {
     "name": "rubijn",
     "url": "https://github.com/rubijn"
@@ -20,6 +20,8 @@
     "pull-request",
     "gitlab",
     "github",
-    "agents-md"
+    "agents-md",
+    "claude-code",
+    "project-move"
   ]
 }
