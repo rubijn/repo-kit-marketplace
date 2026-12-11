@@ -20,6 +20,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 COPIES: dict[str, tuple[str, ...]] = {
     "scripts/ai_config.py": ("plugins/repo-tools/skills/linked-repos",),
     "references/config.md": ("plugins/repo-tools/skills/linked-repos",),
+    "scripts/gitlab_auth.py": ("plugins/repo-tools/skills/commit-mr",
+                               "plugins/repo-tools/skills/worktree-cleanup"),
+    "scripts/glab_run.py": ("plugins/repo-tools/skills/commit-mr",
+                            "plugins/repo-tools/skills/worktree-cleanup"),
+    "references/commit-message.md": ("plugins/repo-tools/skills/commit",
+                                     "plugins/repo-tools/skills/commit-mr"),
     "scripts/render.py": ("plugins/explain/skills/explain-diagram",
                           "plugins/explain/skills/explain-webpage"),
 }

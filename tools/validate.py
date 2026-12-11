@@ -27,7 +27,7 @@ GENERIC_LEAKS = {
     "e-mail address": r"[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com)[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[A-Za-z]{2,}",
     "decision record of another repo": r"\bADR[ -]?\d{3,4}\b|docs/adr/",
 }
-ALLOWED_EMAIL = re.compile(r"noreply@anthropic\.com|@example\.(com|org)|git@github\.com")
+ALLOWED_EMAIL = re.compile(r"noreply@anthropic\.com|@([a-z0-9-]+\.)*example\.(com|org)|git@github\.com")
 TEXT_SUFFIXES = {".md", ".py", ".sh", ".json", ".yaml", ".yml", ".toml", ".mjs", ".js", ".html", ".css", ".swift", ".txt", ".base"}
 
 errors: list[str] = []
