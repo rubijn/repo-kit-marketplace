@@ -12,6 +12,7 @@ catalog (name `repo-kit`); each directory under `plugins/` is one plugin, instal
 | --- | --- |
 | `repo-tools` | links a project to other repositories and opens them from the terminal (`linked-repos`); deletes merged worktrees and branches (`worktree-cleanup`); commits and opens a merge or pull request (`commit`, `commit-mr`) |
 | `session` | says where the project stands (`whereami`), resumes from a handoff memo (`resume`), puts pending decisions to the user one dialog each (`ask-decisions`) |
+| `conventions` | checks a repository against a layout made for agents, migrates it or sets it up (`repo-layout`) |
 | `explain` | explains a topic, a repository or code as a text, a diagram page or a web page (`explain-text`, `explain-diagram`, `explain-webpage`) |
 
 Scope: tools for working in a git repository with agents. A skill that needs something else to
@@ -29,6 +30,9 @@ its `references/`.
 is to read a repository's own decision records is listed in `RECORD_READERS` there: it may name
 the folder and show fictional numbered examples.
 
+This repository does not follow the `conventions` layout in full yet: it has no `docs/adr/` and
+no `.ai/`. Add them with the first decision record, not before.
+
 ## Commands
 
 ```bash
@@ -38,6 +42,7 @@ python3 -I -m unittest discover -s tools/tests -t tools/tests   # the shared scr
 claude plugin validate . --strict                # the catalog
 claude plugin validate plugins/<name> --strict   # one plugin
 python3 -m unittest discover -s plugins/<plugin>/skills/<skill>/scripts/tests   # one skill's tests
+python3 -m unittest discover -s plugins/conventions/skills/repo-layout/tests    # repo-layout keeps them beside scripts/
 ```
 
 Test end to end without pushing:

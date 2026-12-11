@@ -79,6 +79,28 @@
         "html"
       ],
       "source": "./plugins/explain"
+    },
+    {
+      "name": "conventions",
+      "displayName": "Conventions",
+      "description": "A repository layout made for AI agents, with a skill that checks a repository against it, migrates it, or sets it up: AGENTS.md as the entry point, decision records with a task checklist, versioned agent material in .ai/.",
+      "version": "0.1.0",
+      "author": {
+        "name": "rubijn",
+        "url": "https://github.com/rubijn"
+      },
+      "homepage": "https://github.com/rubijn/repo-kit-marketplace/tree/main/plugins/conventions",
+      "license": "MIT",
+      "category": "development",
+      "keywords": [
+        "conventions",
+        "repository-layout",
+        "agents-md",
+        "adr",
+        "migration",
+        "onboarding"
+      ],
+      "source": "./plugins/conventions"
     }
   ]
 }
