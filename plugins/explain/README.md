@@ -32,6 +32,16 @@ When the [`humanizer`](https://github.com/blader/humanizer) skill (MIT) is insta
 runs it on the visible text. Without it, the same rules are applied by hand. It is not part of
 this plugin.
 
+## Credits
+
+These skills adapt, in their own words, three of the four instruction sets of
+[codesimple-lab/4-formats](https://github.com/codesimple-lab/4-formats) (written, diagram, web
+page). Those come from Andrej Karpathy's
+[post on formats for understanding LLM output](https://x.com/karpathy/status/2105819303471976479),
+which is also the source of the "80 % of the way to ASD-STE100" soft mode of `explain-text` and
+of the idea of explanations as discardable, purpose-built artifacts. 4-formats carries no
+license, so none of its text is copied here.
+
 ## Using a skill alone
 
 Each skill folder is self-contained, its scripts included: `skills/<name>/` can be copied into

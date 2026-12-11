@@ -1,7 +1,7 @@
 {
   "name": "explain",
   "displayName": "Explain",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Explain a topic, a repository or source code as a controlled-language text, a diagram page or an interactive web page.",
   "author": {
     "name": "rubijn",
