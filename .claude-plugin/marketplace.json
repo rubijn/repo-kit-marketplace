@@ -63,7 +63,7 @@
       "name": "explain",
       "displayName": "Explain",
       "description": "Explain a topic, a repository or source code as a controlled-language text, a diagram page or an interactive web page.",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"
