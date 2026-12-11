@@ -12,6 +12,7 @@ catalog (name `repo-kit`); each directory under `plugins/` is one plugin, instal
 | --- | --- |
 | `repo-tools` | links a project to other repositories and opens them from the terminal (`linked-repos`); deletes merged worktrees and branches (`worktree-cleanup`) |
 | `session` | puts a list of pending decisions to the user, one dialog each (`ask-decisions`) |
+| `explain` | explains a topic, a repository or code as a text, a diagram page or a web page (`explain-text`, `explain-diagram`, `explain-webpage`) |
 
 Scope: tools for working in a git repository with agents. A skill that needs something else to
 make sense (a notes vault, a knowledge base, one company's systems) does not belong here.
@@ -64,8 +65,10 @@ claude plugin install <plugin>@repo-kit
 - **The plugin `name` is an immutable slug.** Relabel with `displayName`.
 - **Third-party skills are never copied here.** They are dependencies, listed in the plugin
   README with their source and licence.
-- **Scripts use the Python standard library only**, and each skill with scripts has tests
-  under `scripts/tests/`.
+- **Scripts use the Python standard library only** and are run with `python3 -I`; each skill
+  with scripts has tests under `scripts/tests/`. The one exception is a script that needs a
+  browser or another heavy dependency: it declares pinned dependencies inline (PEP 723) and is
+  run with `uv run` (`render.py` of the `explain` plugin).
 
 ## Configuration: one convention
 
@@ -82,6 +85,8 @@ The rules a change must keep:
   `~/.config/ai/<service>/default.json`, filled by the user in their own editor. A secret-shaped
   key in a `config.json` is an error; `tools/validate.py` fails a shipped one. No component asks
   for a secret in chat, prints one, or reads such a file with `cat`, `source` or `Read`.
+- **Shared today**: `scripts/ai_config.py`, `references/config.md` (configuration) and
+  `scripts/render.py` (the headless page check of the `explain` skills).
 - **One resolver**: `shared/scripts/ai_config.py` (stdlib only; `load`, `secrets`, CLI `set`,
   `init`, `check`, `path`), copied by `tools/sync-shared.py` into the `scripts/` of every skill
   that reads configuration; its tests are `tools/tests/test_ai_config.py`. It is the same file

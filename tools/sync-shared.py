@@ -20,6 +20,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 COPIES: dict[str, tuple[str, ...]] = {
     "scripts/ai_config.py": ("plugins/repo-tools/skills/linked-repos",),
     "references/config.md": ("plugins/repo-tools/skills/linked-repos",),
+    "scripts/render.py": ("plugins/explain/skills/explain-diagram",
+                          "plugins/explain/skills/explain-webpage"),
 }
 
 
