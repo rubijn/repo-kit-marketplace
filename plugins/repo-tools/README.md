@@ -1,6 +1,6 @@
 # repo-tools
 
-Tools for a project that works with other git repositories.
+Tools for a project that works with other git repositories, and for keeping a clone tidy.
 
 ```bash
 /plugin install repo-tools --marketplace rubijn/repo-kit-marketplace
@@ -11,10 +11,14 @@ Tools for a project that works with other git repositories.
 | `/repo-tools:linked-repos init` | declares the linked repositories in `context.json`, their local paths in `.env`, and writes a short section in `AGENTS.md` / `CLAUDE.md` so an agent can resolve "look in project X" |
 | `/repo-tools:linked-repos update` | reconciles those files with what is on disk, and offers the links a linked repository declares itself |
 | `/repo-tools:linked-repos install` | installs five terminal commands in `~/.local/bin` |
+| `/repo-tools:worktree-cleanup` | deletes the worktrees and local branches that are merged and gone from the remote, after one confirmation, and says why each other one stays |
+| `/repo-tools:worktree-cleanup install` | puts the same check on `PATH` as `git wt-clean` |
 
-The skill is slash-only: it never starts on its own. Every write is previewed first.
+Both skills are slash-only: they never start on their own. Every write or deletion is shown first.
 
-## The three files
+## linked-repos
+
+### The three files
 
 - `context.json`: committed. One entry per linked repository: `local` (always `${KEY_PATH}`),
   `url`, `branch`, `readonly` (default `true`: an agent must not write there).
@@ -23,7 +27,7 @@ The skill is slash-only: it never starts on its own. Every write is previewed fi
 
 The full contract is in [`skills/linked-repos/references/schema.md`](skills/linked-repos/references/schema.md).
 
-## The terminal commands
+### The terminal commands
 
 All of them find the nearest `context.json` upwards and list the project itself first.
 
@@ -37,7 +41,7 @@ All of them find the nearest `context.json` upwards and list the project itself 
 
 Requirements: `git` and Python 3.10 or later, standard library only. `open-herdr` needs `herdr`.
 
-## Settings
+### Settings
 
 Settings follow the convention of this marketplace, described in
 [`skills/linked-repos/references/config.md`](skills/linked-repos/references/config.md). The
@@ -54,8 +58,23 @@ A key can also sit at plugin level (`~/.config/ai/repo-kit/repo-tools/config.jso
 marketplace level (`~/.config/ai/repo-kit/config.json`); an environment variable named like a
 key replaces it. No secret is stored there.
 
-## Using the skill alone
+## worktree-cleanup
 
-The skill folder is self-contained: `skills/linked-repos/` can be copied into `~/.claude/skills/`
+A worktree or a branch is deleted only when its branch is merged into the default branch, no
+longer exists on the remote, and holds nothing else: no modified or untracked file, no stash,
+no running process. Everything else is kept, with the reason.
+
+A merge is recognised three ways: the branch is an ancestor of the default branch, every commit
+is already there by content (rebase), or a merged request has the branch head as its head
+(squash). The last one asks the forge's own CLI with its own login: `gh` when the host of
+`origin` contains `github`, `glab` otherwise. Without the CLI, a squash-merged branch is kept.
+
+`git wt-clean --report` shows the report and deletes nothing; `--yes` deletes without asking.
+
+Requirements: `git` and Python 3.10 or later; `gh` or `glab` for squash merges.
+
+## Using a skill alone
+
+Each skill folder is self-contained: `skills/<name>/` can be copied into `~/.claude/skills/`
 or into another plugin, resolver included. It references its own files through
 `${CLAUDE_SKILL_DIR}` only, and keeps reading the same settings files.
