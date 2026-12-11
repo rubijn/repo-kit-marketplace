@@ -1,8 +1,8 @@
 {
   "name": "repo-tools",
   "displayName": "Repo tools",
-  "version": "0.1.0",
-  "description": "Link a project to the other repositories it works with, and open any of them from the terminal.",
+  "version": "0.2.0",
+  "description": "Link a project to the other repositories it works with, open any of them from the terminal, and clean up merged worktrees and branches.",
   "author": {
     "name": "rubijn",
     "url": "https://github.com/rubijn"
@@ -14,6 +14,7 @@
     "git",
     "multi-repo",
     "linked-repos",
+    "worktree",
     "agents-md"
   ]
 }

@@ -1,0 +1,18 @@
+{
+  "name": "session",
+  "displayName": "Session",
+  "version": "0.1.0",
+  "description": "Walk a list of pending decisions with the user, one question dialog per decision.",
+  "author": {
+    "name": "rubijn",
+    "url": "https://github.com/rubijn"
+  },
+  "homepage": "https://github.com/rubijn/repo-kit-marketplace/tree/main/plugins/session",
+  "repository": "https://github.com/rubijn/repo-kit-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "decisions",
+    "questions",
+    "session"
+  ]
+}

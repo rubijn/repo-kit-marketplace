@@ -10,7 +10,8 @@ catalog (name `repo-kit`); each directory under `plugins/` is one plugin, instal
 
 | Plugin | Does |
 | --- | --- |
-| `repo-tools` | links a project to other repositories and opens them from the terminal (`linked-repos`) |
+| `repo-tools` | links a project to other repositories and opens them from the terminal (`linked-repos`); deletes merged worktrees and branches (`worktree-cleanup`) |
+| `session` | puts a list of pending decisions to the user, one dialog each (`ask-decisions`) |
 
 Scope: tools for working in a git repository with agents. A skill that needs something else to
 make sense (a notes vault, a knowledge base, one company's systems) does not belong here.
@@ -33,7 +34,7 @@ python3 tools/validate.py                        # house checks + leak gate
 python3 -I -m unittest discover -s tools/tests -t tools/tests   # the configuration resolver
 claude plugin validate . --strict                # the catalog
 claude plugin validate plugins/<name> --strict   # one plugin
-python3 -m unittest discover -s plugins/repo-tools/skills/linked-repos/scripts/tests   # one skill's tests
+python3 -m unittest discover -s plugins/<plugin>/skills/<skill>/scripts/tests   # one skill's tests
 ```
 
 Test end to end without pushing:
