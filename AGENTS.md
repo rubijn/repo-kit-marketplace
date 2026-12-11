@@ -11,7 +11,7 @@ catalog (name `repo-kit`); each directory under `plugins/` is one plugin, instal
 | Plugin | Does |
 | --- | --- |
 | `repo-tools` | links a project to other repositories and opens them from the terminal (`linked-repos`); deletes merged worktrees and branches (`worktree-cleanup`); commits and opens a merge or pull request (`commit`, `commit-mr`) |
-| `session` | puts a list of pending decisions to the user, one dialog each (`ask-decisions`) |
+| `session` | says where the project stands (`whereami`), resumes from a handoff memo (`resume`), puts pending decisions to the user one dialog each (`ask-decisions`) |
 | `explain` | explains a topic, a repository or code as a text, a diagram page or a web page (`explain-text`, `explain-diagram`, `explain-webpage`) |
 
 Scope: tools for working in a git repository with agents. A skill that needs something else to
@@ -25,7 +25,9 @@ the decision records of another repository: when a rule matters, write it here, 
 its `references/`.
 
 `python3 tools/validate.py` enforces generic patterns and, locally, the private patterns of
-`.leak-patterns` (gitignored). Never copy those patterns into a tracked file.
+`.leak-patterns` (gitignored). Never copy those patterns into a tracked file. A skill whose job
+is to read a repository's own decision records is listed in `RECORD_READERS` there: it may name
+the folder and show fictional numbered examples.
 
 ## Commands
 

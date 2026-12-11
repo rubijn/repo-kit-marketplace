@@ -27,6 +27,10 @@ GENERIC_LEAKS = {
     "e-mail address": r"[A-Za-z0-9._%+-]+@(?!users\.noreply\.github\.com)[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[A-Za-z]{2,}",
     "decision record of another repo": r"\bADR[ -]?\d{3,4}\b|docs/adr/",
 }
+# Skills whose job is to read a repository's own decision records: they name the folder and
+# show numbered examples, which is not a reference to the records of another repository.
+RECORD_READERS = ("plugins/session/skills/resume/", "plugins/session/skills/whereami/",
+                  "plugins/session/README.md")
 ALLOWED_EMAIL = re.compile(r"noreply@anthropic\.com|@([a-z0-9-]+\.)*example\.(com|org)|git@github\.com")
 TEXT_SUFFIXES = {".md", ".py", ".sh", ".json", ".yaml", ".yml", ".toml", ".mjs", ".js", ".html", ".css", ".swift", ".txt", ".base"}
 
@@ -156,6 +160,8 @@ def check_leaks() -> None:
             for label, rx in compiled.items():
                 for m in rx.finditer(line):
                     if label == "e-mail address" and ALLOWED_EMAIL.search(m.group(0)):
+                        continue
+                    if label.startswith("decision record") and rel.startswith(RECORD_READERS):
                         continue
                     err(f"{rel}:{n}: {label}")
 

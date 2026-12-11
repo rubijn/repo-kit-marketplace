@@ -1,8 +1,8 @@
 {
   "name": "session",
   "displayName": "Session",
-  "version": "0.1.0",
-  "description": "Walk a list of pending decisions with the user, one question dialog per decision.",
+  "version": "0.2.0",
+  "description": "Pick a working session up where it stopped: where the project stands, a handoff memo checked against the code, and pending decisions asked one at a time.",
   "author": {
     "name": "rubijn",
     "url": "https://github.com/rubijn"
@@ -11,8 +11,11 @@
   "repository": "https://github.com/rubijn/repo-kit-marketplace",
   "license": "MIT",
   "keywords": [
+    "session",
+    "handoff",
+    "resume",
+    "status",
     "decisions",
-    "questions",
-    "session"
+    "adr"
   ]
 }
