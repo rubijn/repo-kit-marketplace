@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+- New skill `claude-move`: moves a project directory and repoints Claude Code's local state at
+  the new path (session transcripts and auto-memory, the per-project block of `~/.claude.json`,
+  the prompt history, the plugin registries). Dry run first, a backup of every rewritten file,
+  and a refusal while a Claude session runs inside the source.
+  `~/.claude.json` is left untouched, formatting included, when it does not name the source.
+
 ## 0.3.0
 
 - New skill `commit`: a Conventional Commits message from the current diff, shown before the
