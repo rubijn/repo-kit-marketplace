@@ -50,6 +50,27 @@
         "session"
       ],
       "source": "./plugins/session"
+    },
+    {
+      "name": "explain",
+      "displayName": "Explain",
+      "description": "Explain a topic, a repository or source code as a controlled-language text, a diagram page or an interactive web page.",
+      "version": "0.1.0",
+      "author": {
+        "name": "rubijn",
+        "url": "https://github.com/rubijn"
+      },
+      "homepage": "https://github.com/rubijn/repo-kit-marketplace/tree/main/plugins/explain",
+      "license": "MIT",
+      "category": "documentation",
+      "keywords": [
+        "explain",
+        "documentation",
+        "diagrams",
+        "mermaid",
+        "html"
+      ],
+      "source": "./plugins/explain"
     }
   ]
 }

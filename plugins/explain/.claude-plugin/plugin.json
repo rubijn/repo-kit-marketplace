@@ -1,0 +1,20 @@
+{
+  "name": "explain",
+  "displayName": "Explain",
+  "version": "0.1.0",
+  "description": "Explain a topic, a repository or source code as a controlled-language text, a diagram page or an interactive web page.",
+  "author": {
+    "name": "rubijn",
+    "url": "https://github.com/rubijn"
+  },
+  "homepage": "https://github.com/rubijn/repo-kit-marketplace/tree/main/plugins/explain",
+  "repository": "https://github.com/rubijn/repo-kit-marketplace",
+  "license": "MIT",
+  "keywords": [
+    "explain",
+    "documentation",
+    "diagrams",
+    "mermaid",
+    "html"
+  ]
+}

@@ -6,6 +6,7 @@ Claude Code and Codex plugins for working in a git repository with AI agents.
 | --- | --- |
 | [`repo-tools`](plugins/repo-tools/README.md) | links a project to the other repositories it works with (`context.json`, `.env`, a section in `AGENTS.md`), and opens any of them from the terminal; cleans up merged worktrees and branches |
 | [`session`](plugins/session/README.md) | walks a list of pending decisions with you, one question dialog per decision |
+| [`explain`](plugins/explain/README.md) | explains a topic, a repository or code as a controlled-language text, a diagram page or an interactive web page |
 
 ## Install
 
