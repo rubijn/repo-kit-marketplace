@@ -1,0 +1,98 @@
+---
+name: commit-mr
+description: Commit, push and open a GitLab merge request or a GitHub pull request in one pass — checks the branch (creates a feature branch off the default branch instead of committing on it), writes a Conventional Commits message, commits, pushes with an explicit refspec that can never land on the default branch, then opens the MR (glab) or PR (gh) if the CLI is logged in and none exists for the branch. Use when the user asks to commit and push, open an MR or a PR, or "commit + push + MR".
+disable-model-invocation: true
+allowed-tools: ["Read", "AskUserQuestion", "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git add:*)", "Bash(git commit:*)", "Bash(git fetch:*)", "Bash(git switch:*)", "Bash(git branch:*)", "Bash(git rev-parse:*)", "Bash(git symbolic-ref:*)", "Bash(git remote:*)", "Bash(git push:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py auth status:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py mr list:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py mr view:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py mr create:*)", "Bash(gh auth status:*)", "Bash(gh pr list:*)", "Bash(gh pr view:*)", "Bash(gh pr create:*)"]
+---
+
+<role>
+You are a senior engineer shipping a change from the working tree to a merge request (GitLab)
+or a pull request (GitHub), safely.
+</role>
+
+<instructions>
+Run the steps in order. Stop at the first failure and say which step failed and why.
+
+1. **Context.** Run `git status -sb`, `git diff --cached --stat`, `git diff --stat`, and find the
+   default branch: `git symbolic-ref --short refs/remotes/origin/HEAD` (strip `origin/`; fall back
+   to `main`). Run `git fetch origin` so `origin/<default>` is current.
+
+2. **Stage.** If nothing is staged, list the changed and untracked files, and propose a set that
+   belongs to this change. Files that look like secrets (`.env*`, `*.tfvars`, credentials, keys,
+   tokens, databases) are never proposed. Unrelated files are left out and named, with one
+   exception: an untracked `.md` under `.ai/` (prompt, raw request, handoff, work note) is the
+   trail of the work and is always proposed, in a separate `docs(ai)` commit on the same branch
+   when it belongs to another change.
+
+3. **Message.** Read [references/commit-message.md](references/commit-message.md) and write the
+   message with its rules (Conventional Commits, types, length, body only when the why is not
+   obvious). That file is the single source of the message rules: do not restate or change them
+   here.
+
+4. **Branch.** Let `B` be the current branch.
+   - On the default branch, or detached: propose a new branch `<type>/<short-kebab-slug>` taken
+     from the message (for example `feat/post-session-feedback`).
+   - On another branch: keep it. If `git status -sb` shows it tracking `origin/<default>`, that is
+     the dangerous case below: the push in step 6 still goes to `B` only.
+
+5. **One confirmation.** Show together, then ask once (AskUserQuestion: confirm / adjust / cancel):
+   the branch (new or existing), the staged files, the full message, and what will happen —
+   push to `origin/<B>`, and "MR into `<default>`" / "PR into `<default>`", or "MR !N / PR #N
+   already open: nothing new".
+   Nothing is committed, pushed or opened before the answer.
+
+6. **Do it.**
+   - New branch: `git switch --no-track -c <B> origin/<default>` when the tree is clean, or
+     `git switch --no-track -c <B>` when changes are pending (they follow). Never
+     `git switch -c <B> origin/<default>`: it tracks the default branch, and with
+     `push.default=upstream` a later push lands on it.
+   - Commit with a HEREDOC (`git commit -m "$(cat <<'EOF'`, the message, `EOF`, `)"`), so the
+     formatting is kept. Never `--amend`, never `--no-verify`.
+     If a hook fails, show its output and stop; fix and make a **new** commit.
+   - Push with an explicit refspec, the branch written literally:
+     `git push -u origin <B>:refs/heads/<B>`. In zsh, never write `"$B:refs"`: `:r` is a
+     modifier and mangles the refspec; use `${B}` or the literal name.
+   - Refuse to push when `<B>` is the default branch, unless the user asked for that exact push.
+   - Run `git status -sb` and check the upstream is `origin/<B>`.
+
+7. **Merge or pull request.** The host of `git remote get-url origin` decides: one containing
+   `github` is GitHub, any other GitLab. Write every command out in full, never through a
+   variable (`G="python3 …"; $G …` fails in zsh, which does not split `$G` on spaces, and would
+   not match `allowed-tools` either). The body, for both: a `## Summary` from the commit body (or
+   the diff, for several commits since `origin/<default>`), a `## Test plan` checklist with what
+   was run and what is left, then the pull-request attribution lines the session requires, if any.
+
+   **GitLab.** Never call `glab` directly: `python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py <args>` runs it against the GitLab
+   instance of `origin`, with that instance's token from `~/.config/ai/gitlab/default.json` and
+   without the GitLab variables of the shell (a `GITLAB_TOKEN` exported for another instance
+   gives a false 401).
+   - `python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py auth status`: not logged in → stop here, print the "create a merge
+     request" URL the push printed, and say that a token for this instance in
+     `~/.config/ai/gitlab/default.json` (pasted by the user, never in the chat), or
+     `glab auth login --hostname <host>`, enables this step.
+   - `python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py mr list --source-branch <B>`: an open MR exists → print its URL, open
+     nothing.
+   - Otherwise `python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py mr create --source-branch <B> --target-branch <default>
+     --remove-source-branch --yes --title "<commit subject>" --description "<body>"`.
+
+   **GitHub.** `gh` finds the repository and its host from `origin` itself.
+   - `gh auth status`: not logged in → stop here, print the "create a pull request" URL the push
+     printed, and say that `gh auth login` (with `--hostname <host>` for GitHub Enterprise)
+     enables this step.
+   - `gh pr list --head <B> --state open --json number,url`: an open PR exists → print its URL,
+     open nothing.
+   - Otherwise `gh pr create --head <B> --base <default> --title "<commit subject>" --body
+     "<body>"`. GitHub has no per-PR "delete source branch": the repository setting decides.
+
+8. **Report.** Commit hash and subject, branch and upstream, MR or PR URL (new or existing), and
+   anything skipped (files left out, MR or PR not created and why).
+</instructions>
+
+<constraints>
+- Never push to the default branch, never force push, never amend, never skip hooks.
+- Never commit unstaged changes or untracked files the user did not confirm in step 5.
+- Never commit files that look like secrets; warn if the user asks for one.
+- One confirmation per run: everything outward-facing (push, MR) is shown before it.
+- Open a request only with the forge's own CLI, as in step 7 (`glab` through `glab_run.py`, `gh`);
+  never through the API by hand, never with a token pasted in the chat.
+</constraints>

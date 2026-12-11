@@ -50,10 +50,14 @@ A token, an API key or a password is never a setting. A key ending in `_TOKEN`, 
 one JSON file per service, mode 600, that the user fills in their own editor:
 `~/.config/ai/<service>/default.json`, or `<profile>.json`.
 
+| Service | File | Content |
+| --- | --- | --- |
+| GitLab | `~/.config/ai/gitlab/default.json` | one entry per instance, keyed by its base URL: `{"https://gitlab.example.com": {"token": "", "user_id": 0, "default": true}}`. Read by `gitlab_auth.py`; `$AI_GITLAB_CONFIG` names another file. Optional: without it, `glab` uses its own login |
+
 A variable of the same name overrides a key, which is how CI works with no file. A secret file
 readable by other users is refused: `chmod 600` it. No component asks for a secret in chat,
 prints one, or reads such a file with `cat`, `source` or the `Read` tool: the script that needs
-the secret reads it in-process. No skill of this marketplace needs a secret today.
+the secret reads it in-process.
 
 ## State
 

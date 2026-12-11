@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.0
+
+- New skill `commit`: a Conventional Commits message from the current diff, shown before the
+  commit.
+- New skill `commit-mr`: commit, push with an explicit refspec that cannot land on the default
+  branch, then open a GitLab merge request (`glab`) or a GitHub pull request (`gh`), after one
+  confirmation.
+- GitLab access per instance: `gitlab_auth.py` and `glab_run.py` run `glab` with the token of
+  the instance of `origin`, from `~/.config/ai/gitlab/default.json`, so a token exported for
+  another instance is never sent to this one. `worktree-cleanup` now uses it for its lookup of
+  merged merge requests.
+
 ## 0.2.0
 
 - New skill `worktree-cleanup`: deletes the git worktrees and local branches that are merged

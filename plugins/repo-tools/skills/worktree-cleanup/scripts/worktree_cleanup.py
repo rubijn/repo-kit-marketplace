@@ -35,6 +35,9 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+# Runs glab against the instance of `origin` with that instance's own token (see gitlab_auth.py).
+GLAB_RUN = Path(__file__).resolve().parent / "glab_run.py"
+
 
 # ignored paths that a build or a tool recreates: never a reason to keep a worktree
 CACHE_NAMES = {
@@ -174,9 +177,10 @@ def parse_merged(forge: str, stdout: str) -> dict | None:
 def merged_mr(repo: Path, branch: str) -> dict | None:
     """The most recent merged GitLab MR or GitHub PR whose source is `branch`, or None.
 
-    Asked to the forge's own CLI, with its own login: `gh` when the host of `origin` contains
-    `github`, `glab` otherwise. No CLI on PATH, not logged in, any failure: None, so the branch
-    is judged on its commits alone and kept when in doubt.
+    Asked to the forge's own CLI: `gh` when the host of `origin` contains `github`, `glab`
+    otherwise, run through glab_run.py so that the token is the one of that GitLab instance.
+    No CLI on PATH, not logged in, any failure: None, so the branch is judged on its commits
+    alone and kept when in doubt.
     """
     url = git(repo, "remote", "get-url", "origin") or ""
     if "github" in url:
@@ -188,6 +192,8 @@ def merged_mr(repo: Path, branch: str) -> dict | None:
         command = ["glab", "mr", "list", "--merged", "--source-branch", branch, "-F", "json"]
     if shutil.which(command[0]) is None:
         return None
+    if forge == "gitlab" and GLAB_RUN.is_file():
+        command = [sys.executable, "-I", str(GLAB_RUN), *command[1:]]
     result = subprocess.run(command, cwd=repo, capture_output=True, text=True)
     if result.returncode != 0:
         return None

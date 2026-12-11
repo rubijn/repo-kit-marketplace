@@ -10,7 +10,7 @@ catalog (name `repo-kit`); each directory under `plugins/` is one plugin, instal
 
 | Plugin | Does |
 | --- | --- |
-| `repo-tools` | links a project to other repositories and opens them from the terminal (`linked-repos`); deletes merged worktrees and branches (`worktree-cleanup`) |
+| `repo-tools` | links a project to other repositories and opens them from the terminal (`linked-repos`); deletes merged worktrees and branches (`worktree-cleanup`); commits and opens a merge or pull request (`commit`, `commit-mr`) |
 | `session` | puts a list of pending decisions to the user, one dialog each (`ask-decisions`) |
 | `explain` | explains a topic, a repository or code as a text, a diagram page or a web page (`explain-text`, `explain-diagram`, `explain-webpage`) |
 
@@ -32,7 +32,7 @@ its `references/`.
 ```bash
 python3 tools/sync-shared.py                     # copy shared/ into the skills
 python3 tools/validate.py                        # house checks + leak gate
-python3 -I -m unittest discover -s tools/tests -t tools/tests   # the configuration resolver
+python3 -I -m unittest discover -s tools/tests -t tools/tests   # the shared scripts
 claude plugin validate . --strict                # the catalog
 claude plugin validate plugins/<name> --strict   # one plugin
 python3 -m unittest discover -s plugins/<plugin>/skills/<skill>/scripts/tests   # one skill's tests
@@ -85,8 +85,10 @@ The rules a change must keep:
   `~/.config/ai/<service>/default.json`, filled by the user in their own editor. A secret-shaped
   key in a `config.json` is an error; `tools/validate.py` fails a shipped one. No component asks
   for a secret in chat, prints one, or reads such a file with `cat`, `source` or `Read`.
-- **Shared today**: `scripts/ai_config.py`, `references/config.md` (configuration) and
-  `scripts/render.py` (the headless page check of the `explain` skills).
+- **Shared today**: `scripts/ai_config.py`, `references/config.md` (configuration);
+  `scripts/gitlab_auth.py`, `scripts/glab_run.py` (GitLab access per instance, tests in
+  `tools/tests/test_gitlab_auth.py`); `references/commit-message.md`; `scripts/render.py` (the
+  headless page check of the `explain` skills).
 - **One resolver**: `shared/scripts/ai_config.py` (stdlib only; `load`, `secrets`, CLI `set`,
   `init`, `check`, `path`), copied by `tools/sync-shared.py` into the `scripts/` of every skill
   that reads configuration; its tests are `tools/tests/test_ai_config.py`. It is the same file
