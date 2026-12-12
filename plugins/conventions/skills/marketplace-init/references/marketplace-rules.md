@@ -83,6 +83,23 @@ default in the plugin and overridden under `~/.config/ai/<marketplace>/`; a secr
 | CFG-03 | No dotenv `source`d into the shell, no `curl -u user:secret`, no `--token` / `--api-key` / `--password` option | The secret would reach the transcript, `ps` or shell history | Read it in-process: `ai_config.secrets()` |
 | CFG-04 | A script names no configuration root outside `~/.config/ai/` (`~/.config/<tool>/`, `~/.claude/skills/.env`) unless the line says it is a former path (`former`, `legacy` or `deprecated`) | One root is one place to look, to back up and to protect | Use `ai_config.load()`; keep the former path one release as a marked fallback |
 
+## TLS — repository tools
+
+`tools/validate.py`, `tools/bump.py`, `tools/pack.py` and `tools/vendor.py` are generic: one
+source, shipped with the `marketplace-init` and `marketplace-lint` skills in
+`references/tools/`, each file carrying a `TOOL_VERSION` line. `references/tools/releases.json`
+records the SHA-256 of every released version, so a copy is either a release or modified.
+Everything a repository chooses is a key of `marketplace.config.json` (table above), never an
+edit of the tool.
+
+| ID | Rule | Why | Fix |
+| --- | --- | --- | --- |
+| TLS-01 | Each `tools/<tool>.py` present is the current release: WARN when it is an older release, unmodified, or a local tool without `TOOL_VERSION`, or when `tools/validate.py` is absent; FAIL when it carries a `TOOL_VERSION` but matches no release | A fix made once reaches every marketplace; an edited copy drifts and silently misses the next one | `marketplace-init --update-tools <path>` (add `--replace-local <tool>` to move from a local tool); a change goes upstream, never into the copy |
+
+The check runs only where the reference folder is available (the skill's own
+`references/tools/`, or `--tools DIR`); the copy of `check_marketplace.py` in a marketplace's
+`tools/` skips it.
+
 Not checked by the script, and worth a look by hand: a settings file of the user is never read
 with `cat` or `Read` when it may hold a secret, and a setting that grants access (an allowlist)
 takes no environment override.

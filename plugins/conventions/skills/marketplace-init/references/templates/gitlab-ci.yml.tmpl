@@ -1,6 +1,7 @@
 # CI for {{NAME}}, scaffolded by the marketplace-init skill.
 #
-#   validate:rules — tools/check_marketplace.py and the ai_config.py check: stdlib, no egress.
+#   validate:rules — tools/validate.py (house checks), tools/check_marketplace.py and the
+#                    ai_config.py check: stdlib, no egress.
 #   validate:cli   — the Claude CLI: needs egress; catches what Anthropic adds to the spec.
 
 stages:
@@ -9,10 +10,19 @@ stages:
 default:
   interruptible: true
 
+variables:
+  # tools/validate.py diffs the catalog against the default branch: a plugin name must never
+  # vanish. A shallow clone hides that branch and the check degrades to a warning.
+  GIT_DEPTH: "0"
+
 validate:rules:
   stage: validate
   image: python:3.12-alpine
+  before_script:
+    - apk add --no-cache git
+    - git fetch --no-tags origin "+refs/heads/$CI_DEFAULT_BRANCH:refs/remotes/origin/$CI_DEFAULT_BRANCH" || true
   script:
+    - python3 -I tools/validate.py --base-ref "origin/$CI_DEFAULT_BRANCH"
     - python3 -I tools/check_marketplace.py . --reference plugins/{{HELLO}}/scripts/ai_config.py --layout none
     - AI_CONFIG_HOME="$CI_PROJECT_DIR/.ci-config" python3 -I plugins/{{HELLO}}/scripts/ai_config.py check {{NAME}} {{HELLO}} hello
 

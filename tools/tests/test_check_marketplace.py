@@ -154,6 +154,39 @@ class Lint(unittest.TestCase):
         self.settings({"MARKETPLACE_INVENTORY": "yes"})
         self.assertIn("MKT-08", self.rules("FAIL"))
 
+    def lint_tools(self, tools_dir):
+        code, out = quiet(check.main, [str(self.root), "--json", "--layout", "none",
+                                       "--reference", str(REFERENCE), "--tools", str(tools_dir)])
+        return [(f["level"], f["path"], f["message"]) for f in json.loads(out)["findings"] if f["rule"] == "TLS-01"]
+
+    def test_tools_current_pass_and_a_modified_copy_fails(self):
+        shared = REPO / "shared/tools"
+        self.assertEqual(self.lint_tools(shared), [])
+        bump = self.root / "tools/bump.py"
+        bump.write_bytes(bump.read_bytes() + b"# edit\n")
+        found = self.lint_tools(shared)
+        self.assertEqual([(lvl, path) for lvl, path, _ in found], [("FAIL", "tools/bump.py")])
+
+    def test_tools_older_release_and_local_tool_warn(self):
+        import hashlib, shutil
+        ref = self.root.parent / "ref"
+        shutil.copytree(REPO / "shared/tools", ref)
+        old = (ref / "bump.py").read_bytes()
+        (ref / "bump.py").write_bytes(old.replace(b'TOOL_VERSION = "1.0.0"', b'TOOL_VERSION = "9.9.9"'))
+        releases = json.loads((ref / "releases.json").read_text())
+        releases["bump.py"]["1.0.0"] = hashlib.sha256(old).hexdigest()
+        (ref / "releases.json").write_text(json.dumps(releases))
+        (self.root / "tools/validate.py").write_text("# our own\n")
+        found = sorted(self.lint_tools(ref))
+        self.assertEqual([(lvl, path) for lvl, path, _ in found], [("WARN", "tools/bump.py"), ("WARN", "tools/validate.py")])
+        self.assertIn("current release is 9.9.9", found[0][2])
+        self.assertIn("a local tool", found[1][2])
+
+    def test_tools_absent_validate_warns_and_no_reference_skips(self):
+        (self.root / "tools/validate.py").unlink()
+        self.assertEqual([lvl for lvl, _, _ in self.lint_tools(REPO / "shared/tools")], ["WARN"])
+        self.assertEqual(self.lint_tools("none"), [])
+
     def test_github_workflow_counts_as_ci(self):
         (self.root / ".gitlab-ci.yml").unlink()
         self.assertIn("DOC-04", self.rules("FAIL"))

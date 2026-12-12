@@ -1,0 +1,14 @@
+{
+  "bump.py": {
+    "1.0.0": "26bf027255cc67df554a182af7145ca824f1ea0ea037811f1e07210c036a1ec0"
+  },
+  "pack.py": {
+    "1.0.0": "21f2f22c473a897e04865d82cbd6b5f1bd26f2a24b37b80560199b08a6089dd0"
+  },
+  "validate.py": {
+    "1.0.0": "d409de7dde833dcca3ffa3e9213460dffdaf88d1bb83446ed4b12f9180c1e3a3"
+  },
+  "vendor.py": {
+    "1.0.0": "fe5ab7c3d6d4eefdb6e421d15769188fa3c7eabcc4bdef8a24d3c36f08929a0c"
+  }
+}

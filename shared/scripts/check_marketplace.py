@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-# check_marketplace 2.0.0 - edit shared/scripts/check_marketplace.py only; tools/sync-shared.py writes the copies
+# check_marketplace 2.1.0 - edit shared/scripts/check_marketplace.py only; tools/sync-shared.py writes the copies
 """Check a Claude Code / Codex plugin marketplace against the marketplace rules.
 
 The rules, their IDs and the reason for each are in ../references/marketplace-rules.md.
 Stdlib only. Read-only: it never writes to the marketplace.
 
 Usage:
-    check_marketplace.py [ROOT] [--json] [--reference AI_CONFIG] [--layout CHECK_LAYOUT]
+    check_marketplace.py [ROOT] [--json] [--reference AI_CONFIG] [--layout CHECK_LAYOUT] [--tools DIR]
 
 One line per finding, `FAIL|WARN <ID> <path> <message>`, then one `PASS <ID>` line per rule
 that found nothing. --reference and --layout default to ai_config.py and check_layout.py beside
-this script; `none` skips either. A marketplace states its own choices (the license of its
+this script; `none` skips either. --tools is the folder of the reference repository tools
+and their releases.json, by default ../references/tools of this skill; absent or `none`, TLS-01
+checks nothing. A marketplace states its own choices (the license of its
 plugins, a closed list of categories, former names of the resolver) in marketplace.config.json
 at its root; without that file those rules check nothing more than "a license is declared".
 
@@ -19,6 +21,7 @@ Exit codes: 0 no FAIL, 1 at least one FAIL, 2 could not run.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import re
@@ -29,6 +32,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DEFAULT_REFERENCE = HERE / "ai_config.py"
 DEFAULT_LAYOUT = HERE / "check_layout.py"
+DEFAULT_TOOLS = HERE.parent / "references" / "tools"
+TOOLS = ("validate.py", "bump.py", "pack.py", "vendor.py")
+TOOL_VERSION = re.compile(rb'(?m)^TOOL_VERSION = "(\d+\.\d+\.\d+)"$')
 RESOLVER = "ai_config.py"
 SETTINGS_FILE = "marketplace.config.json"
 # key -> (expected type, what it means); None always allowed: the rule then checks nothing more
@@ -67,6 +73,7 @@ RULES = {
     "CFG-02": "ai_config.py copies identical and current",
     "CFG-03": "no dotenv in the shell, no credential in argv",
     "CFG-04": "no configuration root outside ~/.config/ai/",
+    "TLS-01": "repository tools are the current generic release",
 }
 
 SEMVER = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
@@ -361,6 +368,44 @@ def check_config(root: Path, plugins, reference: Path | None, settings: dict, re
                                               "say on the line that it is a former path")
 
 
+def check_tools(root: Path, reference: Path | None, rep: Report) -> None:
+    """tools/<tool>.py of the marketplace against the reference release shipped with this skill."""
+    if reference is None or not (reference / "releases.json").is_file():
+        return
+    releases, err = read_json(reference / "releases.json")
+    if not isinstance(releases, dict):
+        rep.warn("TLS-01", "-", f"releases.json of the reference tools is unreadable: {err}")
+        return
+    update = "refresh it with the marketplace-init skill's --update-tools"
+    for tool in TOOLS:
+        path = root / "tools" / tool
+        ref_path = reference / tool
+        if not path.is_file():
+            if tool == "validate.py":
+                rep.warn("TLS-01", "tools/validate.py",
+                         "absent: the generic house checks can be added with --update-tools --with validate")
+            continue
+        if not ref_path.is_file():
+            continue
+        body, ref = path.read_bytes(), ref_path.read_bytes()
+        if body == ref:
+            continue
+        mine, current = TOOL_VERSION.search(body), TOOL_VERSION.search(ref)
+        current_version = current.group(1).decode() if current else "?"
+        if mine is None:
+            rep.warn("TLS-01", f"tools/{tool}", f"a local tool; the generic {tool} {current_version} "
+                                                 f"can replace it once its checks are covered")
+            continue
+        version = mine.group(1).decode()
+        digest = hashlib.sha256(body).hexdigest()
+        if (releases.get(tool) or {}).get(version) == digest:
+            rep.warn("TLS-01", f"tools/{tool}", f"{tool} {version}, the current release is "
+                                                 f"{current_version}: {update}")
+        else:
+            rep.fail("TLS-01", f"tools/{tool}", f"modified copy of {tool} {version}: a copy is never "
+                                                 f"edited; propose the change upstream, then {update}")
+
+
 def render(rep: Report) -> str:
     lines = [f"{f.level} {f.rule} {f.path} {f.message}" for f in rep.findings]
     seen = {f.rule for f in rep.findings}
@@ -379,6 +424,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="the ai_config.py every copy must equal; `none` compares the copies with each other only")
     ap.add_argument("--layout", type=Path, default=DEFAULT_LAYOUT,
                     help="check_layout.py of the repo-layout skill; `none` skips the layout rules")
+    ap.add_argument("--tools", type=Path, default=DEFAULT_TOOLS,
+                    help="folder of the reference repository tools and releases.json; `none` skips TLS-01")
     args = ap.parse_args(argv)
     root = Path(args.root).resolve()
     if not (root / ".claude-plugin" / "marketplace.json").is_file():
@@ -395,6 +442,7 @@ def main(argv: list[str] | None = None) -> int:
     check_docs(root, plugins, skills, rep)
     check_layout(root, args.layout, rep)
     check_config(root, plugins, args.reference, settings, rep)
+    check_tools(root, None if str(args.tools) == "none" else args.tools, rep)
     if args.json:
         print(json.dumps({"root": rep.root, "findings": [asdict(f) for f in rep.findings],
                           "pass": [r for r in RULES if r not in {f.rule for f in rep.findings}]},

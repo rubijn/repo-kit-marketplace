@@ -1,6 +1,7 @@
 # CI for {{NAME}}, scaffolded by the marketplace-init skill.
 #
-#   rules — tools/check_marketplace.py and the ai_config.py check: standard library only.
+#   rules — tools/validate.py (house checks), tools/check_marketplace.py and the ai_config.py
+#           check: standard library only.
 #   cli   — the Claude CLI: catches what the official validator adds to the manifest schema.
 
 name: validate
@@ -14,9 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # tools/validate.py diffs the catalog against the base branch
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: python3 -I tools/validate.py --base-ref "origin/${{ github.base_ref || github.event.repository.default_branch }}"
       - run: python3 -I tools/check_marketplace.py . --reference plugins/{{HELLO}}/scripts/ai_config.py --layout none
       - run: AI_CONFIG_HOME="$RUNNER_TEMP/ci-config" python3 -I plugins/{{HELLO}}/scripts/ai_config.py check {{NAME}} {{HELLO}} hello
 
