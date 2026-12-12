@@ -1,3 +1,18 @@
 {
-  "MARKETPLACE_LICENSE": "MIT"
+  "MARKETPLACE_LICENSE": "MIT",
+  "MARKETPLACE_RESOLVER_REFERENCE": "shared/scripts/ai_config.py",
+  "MARKETPLACE_LEAK_PATTERNS": ".leak-patterns",
+  "MARKETPLACE_LEAK_RECORDS_ALLOWED": [
+    "plugins/session/skills/resume/",
+    "plugins/session/skills/whereami/",
+    "plugins/session/README.md",
+    "plugins/conventions/",
+    "shared/scripts/check_layout.py",
+    "shared/scripts/check_marketplace.py",
+    "shared/references/marketplace-rules.md",
+    "AGENTS.md",
+    "README.md",
+    "docs/adr/",
+    ".ai/"
+  ]
 }

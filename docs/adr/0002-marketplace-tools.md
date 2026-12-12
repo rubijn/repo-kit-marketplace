@@ -135,9 +135,11 @@ its released versions and the SHA-256 of each.
 ## Tasks
 
 - [x] Accept, amend or reject this ADR.
-- [ ] `shared/tools/validate.py`: the common core, the optional checks behind their settings,
+- [x] `shared/tools/validate.py`: the common core, the optional checks behind their settings,
       `TOOL_VERSION`; tests in `tools/tests/`.
-- [ ] Same codes as the reference implementation on its repository, at the same commit.
+- [x] Same codes as the reference implementation on its repository, at the same commit (2026-12-12:
+      identical on the clean tree and with 15 injected defects; no difference either on the five
+      other marketplaces measured).
 - [ ] `shared/tools/bump.py`, `pack.py`, `vendor.py`, with their tests; `vendor.py` reads its
       plugin, heading and preamble from the settings.
 - [ ] `tools/sync-shared.py` copies them into both skills; `references/tools/releases.json`.
@@ -146,6 +148,6 @@ its released versions and the SHA-256 of each.
 - [ ] `marketplace-lint`: rule `TLS-01`, `references/marketplace-rules.md`, tests.
 - [ ] The settings table of § 2 in `references/marketplace-rules.md` and in the
       `marketplace.config.json` template.
-- [ ] This repository: generic `tools/validate.py` with the leak gate, GitHub Actions workflow;
+- [x] This repository: generic `tools/validate.py` with the leak gate, GitHub Actions workflow;
       `marketplace-lint` passes DOC-04.
 - [ ] `conventions` plugin: version, README, CHANGELOG.

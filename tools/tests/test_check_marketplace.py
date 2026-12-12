@@ -143,6 +143,17 @@ class Lint(unittest.TestCase):
         self.settings({"MARKETPLACE_CATEGORIES": "development"})
         self.assertIn("MKT-08", self.rules("FAIL"))
 
+    def test_settings_of_the_repository_tools_are_known(self):
+        self.settings({"MARKETPLACE_RESOLVER_REFERENCE": "shared/scripts/ai_config.py",
+                       "MARKETPLACE_INVENTORY": True, "MARKETPLACE_VENDOR_PLUGIN": "ext",
+                       "MARKETPLACE_VENDOR_DIRECTIVE_HEADING": "## Note",
+                       "MARKETPLACE_VENDOR_DIRECTIVE_PREAMBLE": "Added here.",
+                       "MARKETPLACE_LEAK_PATTERNS": ".leak-patterns",
+                       "MARKETPLACE_LEAK_RECORDS_ALLOWED": ["docs/"]})
+        self.assertNotIn("MKT-08", self.rules("FAIL"))
+        self.settings({"MARKETPLACE_INVENTORY": "yes"})
+        self.assertIn("MKT-08", self.rules("FAIL"))
+
     def test_github_workflow_counts_as_ci(self):
         (self.root / ".gitlab-ci.yml").unlink()
         self.assertIn("DOC-04", self.rules("FAIL"))

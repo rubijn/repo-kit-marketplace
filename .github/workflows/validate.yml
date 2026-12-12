@@ -1,0 +1,57 @@
+# CI of this marketplace.
+#
+#   checks — tools/validate.py (the generic house checks; the leak gate runs on its generic
+#            patterns only, the private ones are a local, gitignored file), the shared copies,
+#            and every test suite. Standard library only.
+#   cli    — the Claude CLI: catches what the official validator adds to the manifest schema.
+
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the slug-immutability check reads the catalog of the base branch
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Git identity for the tests that build throwaway repositories
+        run: |
+          git config --global user.name ci
+          git config --global user.email ci@example.com
+          git config --global init.defaultBranch main
+      - name: House checks
+        run: python3 -I tools/validate.py --base-ref "origin/${{ github.base_ref || 'main' }}"
+      - name: Shared copies are current
+        run: python3 -I tools/sync-shared.py --check
+      - name: Tests of the shared scripts and tools
+        run: python3 -I -m unittest discover -s tools/tests -t tools/tests -v
+      - name: Tests of each skill
+        run: |
+          set -eu
+          for d in $(find plugins -type d -name tests -not -path '*/__pycache__/*' | sort); do
+            echo "== $d"
+            python3 -I -m unittest discover -s "$d" -t "$d"
+          done
+
+  cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: |
+          set -eu
+          claude plugin validate . --strict
+          for d in plugins/*/; do
+            claude plugin validate "$d" --strict
+          done

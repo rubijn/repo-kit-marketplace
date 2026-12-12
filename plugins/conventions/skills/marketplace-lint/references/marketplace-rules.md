@@ -11,12 +11,20 @@ skipped; so is a vendored plugin (one with a `VENDOR.md`), except for MKT rules.
 
 Some rules depend on a choice only the marketplace can make. It states them in
 `marketplace.config.json` at its root; every key is optional, and `null` means "no choice".
+The same file drives the generic repository tools (`tools/validate.py`…): MKT-08 knows their
+keys too, so a misspelling is reported here.
 
 | Key | Value | Rule it drives |
 | --- | --- | --- |
 | `MARKETPLACE_LICENSE` | the license expected of first-party plugins: an SPDX id (`"MIT"`) or a `LicenseRef-…` | MKT-04 |
 | `MARKETPLACE_CATEGORIES` | a closed list of catalog categories | MKT-05 |
 | `MARKETPLACE_FORMER_RESOLVERS` | file names the configuration resolver had before `ai_config.py` | CFG-02, CFG-04 |
+| `MARKETPLACE_RESOLVER_REFERENCE` | repo-relative path of the reference `ai_config.py`; absent, the copies are compared with each other | `tools/validate.py` |
+| `MARKETPLACE_INVENTORY` | `true`: the root `README.md` tables list exactly the skills on disk | `tools/validate.py` |
+| `MARKETPLACE_VENDOR_PLUGIN` | the plugin that holds vendored third-party content, pinned in `tools/vendor/sources.json` | `tools/validate.py`, `tools/vendor.py` |
+| `MARKETPLACE_VENDOR_DIRECTIVE_HEADING`, `MARKETPLACE_VENDOR_DIRECTIVE_PREAMBLE` | heading and first paragraph of the local directive appended to a vendored skill | `tools/validate.py`, `tools/vendor.py` |
+| `MARKETPLACE_LEAK_PATTERNS` | file of private patterns, gitignored, one regular expression per line; set, the leak gate runs | `tools/validate.py` |
+| `MARKETPLACE_LEAK_RECORDS_ALLOWED` | with the leak gate: path prefixes allowed to name decision records; set, any other file that does is a leak | `tools/validate.py` |
 
 ```json
 {
