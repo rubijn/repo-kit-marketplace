@@ -35,7 +35,7 @@ the folder and show fictional numbered examples.
 | Path | Role |
 | --- | --- |
 | `plugins/` | One folder per plugin, each with its skills |
-| `shared/` | Files copied into the skills by `tools/sync-shared.py`; `shared/tools/` holds the generic repository tools, copied to this repository's own `tools/` too |
+| `shared/` | Files copied into the skills by `tools/sync-shared.py`; `shared/tools/` holds the generic repository tools and `releases.json` (one SHA-256 per released `TOOL_VERSION`, written by the sync, which refuses a tool changed without a new version), copied into `references/tools/` of `marketplace-init` and `marketplace-lint`, and `validate.py`, `bump.py` to this repository's own `tools/` |
 | `tools/` | `validate.py` and `bump.py` (copies of `shared/tools/`, never edited here), the sync script and the tests of the shared scripts and tools |
 | `marketplace.config.json` | This repository's choices read by `tools/validate.py` and `marketplace-lint`: license, resolver reference, leak gate |
 | `.github/workflows/` | CI: `tools/validate.py`, the shared copies, every test suite, `claude plugin validate` |
@@ -50,7 +50,7 @@ wins and this table needs fixing.
 | Topic | ADR | Built now? |
 | --- | --- | --- |
 | Cross-repository work lives in the hub of its system | 0001 | No: proposed on 2026-12-12, not accepted; no skill implements it |
-| `marketplace-init` ships `validate.py`, `bump.py`, `pack.py`, `vendor.py`; `marketplace-lint` reports a stale or modified copy | 0002 | Partly (6/11): the four generic tools in `shared/tools/`; `validate.py` and `bump.py` used by this repository with its CI. Open: the copies in both skills, `--update-tools`, `TLS-01`, the rollout |
+| `marketplace-init` ships `validate.py`, `bump.py`, `pack.py`, `vendor.py`; `marketplace-lint` reports a stale or modified copy | 0002 | Partly (11/12): the four generic tools in `shared/tools/` with `releases.json`, shipped by `marketplace-init` (`--update-tools`) and checked by `marketplace-lint` (TLS-01), `conventions` 0.3.0; `validate.py` and `bump.py` used by this repository. Open: the rollout to the other marketplaces |
 
 ## Commands
 

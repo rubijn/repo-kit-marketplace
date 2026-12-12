@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0
+
+- The generic repository tools `validate.py`, `bump.py`, `pack.py` and `vendor.py` ship in
+  `references/tools/` of `marketplace-init` and `marketplace-lint`, with `releases.json` (the
+  SHA-256 of every released version).
+- `marketplace-init` writes `tools/validate.py` and `tools/bump.py` into a new marketplace
+  (`--with pack,vendor` for the others), and its CI templates run `tools/validate.py`.
+- `marketplace-init --update-tools [path]` refreshes them in an existing marketplace:
+  `--with` adds a tool, `--replace-local` replaces a repository's own tool; a modified copy is
+  never overwritten.
+- `marketplace-lint`: rule TLS-01, a tool that is an older release, a local tool or absent
+  (`validate.py`) warns, a modified copy fails. `check_marketplace.py` 2.1.0, `--tools DIR`.
+
 ## 0.2.1
 
 - `marketplace-lint` knows the keys of `marketplace.config.json` read by the generic

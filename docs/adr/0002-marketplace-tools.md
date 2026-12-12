@@ -82,8 +82,10 @@ The final list is fixed when the tools are written; a new key is added to this t
   when asked (`--with pack,vendor`). Its CI template runs `tools/validate.py` and the tests.
 - `init_marketplace.py --update-tools <path>` refreshes the tools already present in an
   existing marketplace: it overwrites only a file that carries `TOOL_VERSION` and is not
-  modified (its bytes match a known release), and reports the rest. This is how an existing
-  marketplace moves to the generic tools, and how a fix reaches it.
+  modified (its bytes match a known release), and reports the rest. This is how a fix reaches
+  an existing marketplace. `--replace-local <tool>` also replaces a tool without
+  `TOOL_VERSION`, a repository's own, which is how it moves to the generic one (amended
+  2026-12-12, when the tools were built: without it the first move had no command).
 
 ### 4. `marketplace-lint` reports a stale or modified copy
 
@@ -146,12 +148,16 @@ its released versions and the SHA-256 of each.
 - [x] `shared/tools/vendor.py`, with its tests; it reads its plugin, heading and preamble from
       the settings (2026-12-12: same output as the reference implementation for `check`, `list`,
       `outdated` and four real re-syncs at the pinned commit, which left the tree unchanged).
-- [ ] `tools/sync-shared.py` copies them into both skills; `references/tools/releases.json`.
-- [ ] `marketplace-init`: writes `validate.py` and `bump.py`, `--with`, `--update-tools`, CI
-      templates updated, tests.
-- [ ] `marketplace-lint`: rule `TLS-01`, `references/marketplace-rules.md`, tests.
-- [ ] The settings table of § 2 in `references/marketplace-rules.md` and in the
-      `marketplace.config.json` template.
+- [x] `tools/sync-shared.py` copies them into both skills; `references/tools/releases.json`
+      (written by `sync-shared.py`, which fails a tool changed without a new `TOOL_VERSION`).
+- [x] `marketplace-init`: writes `validate.py` and `bump.py`, `--with`, `--update-tools`
+      (`--replace-local`), CI templates updated, tests.
+- [x] `marketplace-lint`: rule `TLS-01`, `references/marketplace-rules.md`, tests.
+- [x] The settings table of § 2 in `references/marketplace-rules.md`. The
+      `marketplace.config.json` template keeps the two keys a new marketplace sets; the others
+      are switches, documented in the table.
 - [x] This repository: generic `tools/validate.py` with the leak gate, GitHub Actions workflow;
       `marketplace-lint` passes DOC-04.
-- [ ] `conventions` plugin: version, README, CHANGELOG.
+- [x] `conventions` plugin: version, README, CHANGELOG (0.3.0).
+- [ ] Rollout (§ 5, steps 2 and 3): the reference implementation's repository moves to the
+      generic tools with `--update-tools --replace-local`, then each other marketplace.

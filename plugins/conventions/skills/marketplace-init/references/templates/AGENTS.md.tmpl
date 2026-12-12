@@ -17,6 +17,8 @@ CLI and ships no runtime: one JSON catalog plus plugin directories. Current stat
 ```bash
 claude plugin validate . --strict                 # the catalog
 claude plugin validate plugins/<name> --strict    # one plugin
+python3 -I tools/validate.py --base-ref origin/main   # the house checks, offline (CI gate)
+python3 -I tools/bump.py bump patch --changed     # plugin.json and catalog together, per changed plugin
 python3 -I tools/check_marketplace.py . --reference plugins/{{HELLO}}/scripts/ai_config.py   # the marketplace rules, offline
 python3 -I plugins/{{HELLO}}/scripts/ai_config.py show {{NAME}} {{HELLO}} hello   # resolved settings
 ```
@@ -26,9 +28,10 @@ python3 -I plugins/{{HELLO}}/scripts/ai_config.py show {{NAME}} {{HELLO}} hello 
 | Path | Role |
 | --- | --- |
 | `.claude-plugin/marketplace.json` | The catalog: one entry per plugin |
-| `marketplace.config.json` | This marketplace's own choices, read by `tools/check_marketplace.py`: the license of its plugins, and optionally a closed list of categories |
+| `marketplace.config.json` | This marketplace's own choices, read by `tools/validate.py` and `tools/check_marketplace.py`: the license of its plugins, optionally a closed list of categories, and the switches of the optional checks (the keys are listed in the `marketplace-lint` skill's rules) |
 | `plugins/<name>/` | One plugin each: `.claude-plugin/plugin.json`, `skills/`, `config.json`, `scripts/ai_config.py`, `README.md`, `CHANGELOG.md` |
 | `tools/check_marketplace.py`, `tools/check_layout.py` | Copies of the `marketplace-lint` skill's scripts; never edit them here |
+| `tools/validate.py`, `tools/bump.py` (and `pack.py`, `vendor.py` when added) | The generic repository tools, each with its `TOOL_VERSION`; never edit them here: the `marketplace-lint` skill fails a modified copy (TLS-01) and the `marketplace-init` skill's `--update-tools` refreshes them |
 | `docs/adr/` | Architecture decision records: `NNNN-slug.md`, each with a `Tasks` checklist. An unticked task is not built. |
 | `.ai/` | Working material of agents, versioned: see [`.ai/README.md`](.ai/README.md). Hidden in Finder and skipped by some tools; read it from here. |
 

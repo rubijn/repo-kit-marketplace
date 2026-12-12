@@ -48,8 +48,9 @@ Two skills for the maintainer of a Claude Code / Codex plugin marketplace. Both 
 
 | Command | Does |
 | --- | --- |
-| `/conventions:marketplace-lint [path]` | read-only report on a marketplace: catalog and manifests, skills frontmatter, README inventory, CI, repository layout, configuration. A verdict, then the findings by area with the fix for each |
-| `/conventions:marketplace-init {name} [path]` | scaffolds a new marketplace that passes those rules: catalog, a hello plugin, `AGENTS.md`, `docs/adr/`, `.ai/`, CI for GitLab or GitHub. It writes into an empty folder only, and never commits or pushes |
+| `/conventions:marketplace-lint [path]` | read-only report on a marketplace: catalog and manifests, skills frontmatter, README inventory, CI, repository layout, configuration, and whether its repository tools are the current generic release. A verdict, then the findings by area with the fix for each |
+| `/conventions:marketplace-init {name} [path]` | scaffolds a new marketplace that passes those rules: catalog, a hello plugin, the generic repository tools (`validate.py`, `bump.py`, optionally `pack.py`, `vendor.py`), `AGENTS.md`, `docs/adr/`, `.ai/`, CI for GitLab or GitHub. It writes into an empty folder only, and never commits or pushes |
+| `/conventions:marketplace-init --update-tools [path]` | refreshes those tools in an existing marketplace: an unmodified older release is updated, a modified copy is never overwritten, a repository's own tool is replaced only when named |
 
 Every rule has an ID and its reason in
 [`skills/marketplace-lint/references/marketplace-rules.md`](skills/marketplace-lint/references/marketplace-rules.md).
