@@ -48,6 +48,7 @@ wins and this table needs fixing.
 | Topic | ADR | Built now? |
 | --- | --- | --- |
 | Cross-repository work lives in the hub of its system | 0001 | No: proposed on 2026-12-12, not accepted; no skill implements it |
+| `marketplace-init` ships `validate.py`, `bump.py`, `pack.py`, `vendor.py`; `marketplace-lint` reports a stale or modified copy | 0002 | No: accepted on 2026-12-12 (1/10), nothing built yet |
 
 ## Commands
 
