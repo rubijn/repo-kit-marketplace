@@ -1,8 +1,8 @@
 {
   "name": "conventions",
   "displayName": "Conventions",
-  "version": "0.1.0",
-  "description": "A repository layout made for AI agents, with a skill that checks a repository against it, migrates it, or sets it up: AGENTS.md as the entry point, decision records with a task checklist, versioned agent material in .ai/.",
+  "version": "0.2.0",
+  "description": "A repository layout made for AI agents and a set of rules for plugin marketplaces, with skills that check a repository or a marketplace against them, migrate it, or set it up: AGENTS.md as the entry point, decision records with a task checklist, versioned agent material in .ai/, one configuration convention.",
   "author": {
     "name": "rubijn",
     "url": "https://github.com/rubijn"
@@ -16,6 +16,8 @@
     "agents-md",
     "adr",
     "migration",
+    "marketplace",
+    "lint",
     "onboarding"
   ]
 }

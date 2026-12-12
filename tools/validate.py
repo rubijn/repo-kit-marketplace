@@ -31,6 +31,8 @@ GENERIC_LEAKS = {
 # show numbered examples, which is not a reference to the records of another repository.
 RECORD_READERS = ("plugins/session/skills/resume/", "plugins/session/skills/whereami/",
                   "plugins/session/README.md", "plugins/conventions/",
+                  "shared/scripts/check_layout.py", "shared/scripts/check_marketplace.py",
+                  "shared/references/marketplace-rules.md",
                   "AGENTS.md", "README.md",
                   # This repository's own records, and the agent material that cites them.
                   "docs/adr/", ".ai/")

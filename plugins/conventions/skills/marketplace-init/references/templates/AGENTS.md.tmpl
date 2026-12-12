@@ -1,0 +1,53 @@
+# AGENTS.md
+
+Instructions for AI agents working in `{{GROUP_PROJECT}}`. Read this file in full before changing
+anything. `CLAUDE.md` imports it and adds only Claude Code specifics.
+
+## What this repo is
+
+`{{NAME}}` is a plugin marketplace: {{PURPOSE}} It distributes skills to Claude Code and Codex
+CLI and ships no runtime: one JSON catalog plus plugin directories. Current state: one plugin,
+`{{HELLO}}` (smoke test, skill `hello`).
+
+- **Contact (owner):** {{OWNER_NAME}} — <{{OWNER_EMAIL}}>
+- **Repository:** <{{REPO_URL}}>
+
+## Commands
+
+```bash
+claude plugin validate . --strict                 # the catalog
+claude plugin validate plugins/<name> --strict    # one plugin
+python3 -I tools/check_marketplace.py . --reference plugins/{{HELLO}}/scripts/ai_config.py   # the marketplace rules, offline
+python3 -I plugins/{{HELLO}}/scripts/ai_config.py show {{NAME}} {{HELLO}} hello   # resolved settings
+```
+
+## Where things are
+
+| Path | Role |
+| --- | --- |
+| `.claude-plugin/marketplace.json` | The catalog: one entry per plugin |
+| `marketplace.config.json` | This marketplace's own choices, read by `tools/check_marketplace.py`: the license of its plugins, and optionally a closed list of categories |
+| `plugins/<name>/` | One plugin each: `.claude-plugin/plugin.json`, `skills/`, `config.json`, `scripts/ai_config.py`, `README.md`, `CHANGELOG.md` |
+| `tools/check_marketplace.py`, `tools/check_layout.py` | Copies of the `marketplace-lint` skill's scripts; never edit them here |
+| `docs/adr/` | Architecture decision records: `NNNN-slug.md`, each with a `Tasks` checklist. An unticked task is not built. |
+| `.ai/` | Working material of agents, versioned: see [`.ai/README.md`](.ai/README.md). Hidden in Finder and skipped by some tools; read it from here. |
+
+## Decided and built
+
+The ADRs are the reference; this table summarises them. Where it disagrees with an ADR, the ADR
+wins and this table needs fixing.
+
+| Topic | ADR | Built now? |
+| --- | --- | --- |
+| Marketplace conventions: catalog, skills, secrets and configuration | 0001 | Yes (3/3): scaffolded by the `marketplace-init` skill on {{DATE}} |
+
+## Rules
+
+- A plugin `name` is permanent once published; relabel with `displayName`.
+- `version` is in `plugin.json` and the catalog, and both change together for any content change.
+- Skills only (`skills/<name>/SKILL.md`), `allowed-tools` with the narrowest set, a
+  `description` that says when the skill applies, without `<` or `>`.
+- Settings: a shipped `config.json` per plugin or skill, flat `UPPER_SNAKE` keys, no secret;
+  the user's values in `~/.config/ai/{{NAME}}/<plugin>/[<skill>/]config.json`. Secrets: one file
+  per service, `~/.config/ai/<service>/<profile>.json`, mode 600, read in-process, never in the
+  chat, argv or a log.

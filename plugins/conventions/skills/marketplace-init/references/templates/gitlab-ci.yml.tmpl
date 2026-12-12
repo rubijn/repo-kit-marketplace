@@ -1,0 +1,35 @@
+# CI for {{NAME}}, scaffolded by the marketplace-init skill.
+#
+#   validate:rules — tools/check_marketplace.py and the ai_config.py check: stdlib, no egress.
+#   validate:cli   — the Claude CLI: needs egress; catches what Anthropic adds to the spec.
+
+stages:
+  - validate
+
+default:
+  interruptible: true
+
+validate:rules:
+  stage: validate
+  image: python:3.12-alpine
+  script:
+    - python3 -I tools/check_marketplace.py . --reference plugins/{{HELLO}}/scripts/ai_config.py --layout none
+    - AI_CONFIG_HOME="$CI_PROJECT_DIR/.ci-config" python3 -I plugins/{{HELLO}}/scripts/ai_config.py check {{NAME}} {{HELLO}} hello
+
+validate:cli:
+  stage: validate
+  image: node:22-alpine
+  before_script:
+    - npm install -g @anthropic-ai/claude-code
+  script:
+    - |
+      set -eu
+      claude plugin validate . --strict
+      for d in plugins/*/; do
+        claude plugin validate "$d" --strict
+      done
+  # On an air-gapped runner, set SKIP_CLI_VALIDATE=1 as a project variable.
+  rules:
+    - if: $SKIP_CLI_VALIDATE == "1"
+      when: never
+    - when: on_success

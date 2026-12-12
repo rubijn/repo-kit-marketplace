@@ -18,8 +18,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # shared file -> skill folders that receive it, at the same relative path
 COPIES: dict[str, tuple[str, ...]] = {
-    "scripts/ai_config.py": ("plugins/repo-tools/skills/linked-repos",),
+    "scripts/ai_config.py": ("plugins/repo-tools/skills/linked-repos",
+                             "plugins/conventions/skills/marketplace-lint",
+                             "plugins/conventions/skills/marketplace-init"),
     "references/config.md": ("plugins/repo-tools/skills/linked-repos",),
+    "scripts/check_layout.py": ("plugins/conventions/skills/repo-layout",
+                                "plugins/conventions/skills/marketplace-lint",
+                                "plugins/conventions/skills/marketplace-init"),
+    "scripts/check_marketplace.py": ("plugins/conventions/skills/marketplace-lint",
+                                     "plugins/conventions/skills/marketplace-init"),
+    "references/marketplace-rules.md": ("plugins/conventions/skills/marketplace-lint",
+                                        "plugins/conventions/skills/marketplace-init"),
     "scripts/gitlab_auth.py": ("plugins/repo-tools/skills/commit-mr",
                                "plugins/repo-tools/skills/worktree-cleanup",
                                "plugins/session/skills/whereami"),

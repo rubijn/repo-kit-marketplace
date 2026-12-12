@@ -12,7 +12,7 @@ catalog (name `repo-kit`); each directory under `plugins/` is one plugin, instal
 | --- | --- |
 | `repo-tools` | links a project to other repositories and opens them from the terminal (`linked-repos`); deletes merged worktrees and branches (`worktree-cleanup`); commits and opens a merge or pull request (`commit`, `commit-mr`); moves a project with its Claude Code state (`claude-move`) |
 | `session` | says where the project stands (`whereami`), resumes from a handoff memo (`resume`), puts pending decisions to the user one dialog each (`ask-decisions`) |
-| `conventions` | checks a repository against a layout made for agents, migrates it or sets it up (`repo-layout`) |
+| `conventions` | checks a repository against a layout made for agents, migrates it or sets it up (`repo-layout`); checks a plugin marketplace against the marketplace rules (`marketplace-lint`) and scaffolds one that passes them (`marketplace-init`) |
 | `explain` | explains a topic, a repository or code as a text, a diagram page or a web page (`explain-text`, `explain-diagram`, `explain-webpage`) |
 
 Scope: tools for working in a git repository with agents. A skill that needs something else to
@@ -59,6 +59,7 @@ claude plugin validate . --strict                # the catalog
 claude plugin validate plugins/<name> --strict   # one plugin
 python3 -m unittest discover -s plugins/<plugin>/skills/<skill>/scripts/tests   # one skill's tests
 python3 -m unittest discover -s plugins/conventions/skills/repo-layout/tests    # repo-layout keeps them beside scripts/
+python3 -I plugins/conventions/skills/marketplace-lint/scripts/check_marketplace.py .   # the marketplace rules, on this repository
 ```
 
 Test end to end without pushing:
@@ -111,7 +112,10 @@ The rules a change must keep:
 - **Shared today**: `scripts/ai_config.py`, `references/config.md` (configuration);
   `scripts/gitlab_auth.py`, `scripts/glab_run.py` (GitLab access per instance, tests in
   `tools/tests/test_gitlab_auth.py`); `references/commit-message.md`; `scripts/render.py` (the
-  headless page check of the `explain` skills).
+  headless page check of the `explain` skills); `scripts/check_layout.py` (the layout check, for
+  `repo-layout` and the two marketplace skills); `scripts/check_marketplace.py` and
+  `references/marketplace-rules.md` (the marketplace rules, tests in
+  `tools/tests/test_check_marketplace.py`).
 - **One resolver**: `shared/scripts/ai_config.py` (stdlib only; `load`, `secrets`, CLI `set`,
   `init`, `check`, `path`), copied by `tools/sync-shared.py` into the `scripts/` of every skill
   that reads configuration; its tests are `tools/tests/test_ai_config.py`. It is the same file

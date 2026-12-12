@@ -1,0 +1,36 @@
+# CI for {{NAME}}, scaffolded by the marketplace-init skill.
+#
+#   rules — tools/check_marketplace.py and the ai_config.py check: standard library only.
+#   cli   — the Claude CLI: catches what the official validator adds to the manifest schema.
+
+name: validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -I tools/check_marketplace.py . --reference plugins/{{HELLO}}/scripts/ai_config.py --layout none
+      - run: AI_CONFIG_HOME="$RUNNER_TEMP/ci-config" python3 -I plugins/{{HELLO}}/scripts/ai_config.py check {{NAME}} {{HELLO}} hello
+
+  cli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: |
+          set -eu
+          claude plugin validate . --strict
+          for d in plugins/*/; do
+            claude plugin validate "$d" --strict
+          done

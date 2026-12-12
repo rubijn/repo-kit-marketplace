@@ -1,7 +1,7 @@
 # conventions
 
-A repository layout made for AI agents, and a skill that checks a repository against it,
-migrates it, or sets it up.
+A repository layout made for AI agents, and a set of rules for plugin marketplaces, with skills
+that check a repository or a marketplace against them, migrate it, or set it up.
 
 ```bash
 /plugin install conventions --marketplace rubijn/repo-kit-marketplace
@@ -24,7 +24,7 @@ Every rule has an ID, a severity and its reason in
 [`skills/repo-layout/references/rules.md`](skills/repo-layout/references/rules.md). The layout
 imposes no language: English and French headings are both accepted.
 
-## The skill
+## The `repo-layout` skill
 
 | Command | Does |
 | --- | --- |
@@ -41,6 +41,39 @@ python3 -I skills/repo-layout/scripts/check_layout.py <path>
 
 A ticked task is never invented to make the check pass: the skill ticks an item only when it
 can point to evidence in the repository, and never changes the status of a decision record.
+
+## Marketplaces
+
+Two skills for the maintainer of a Claude Code / Codex plugin marketplace. Both are slash-only.
+
+| Command | Does |
+| --- | --- |
+| `/conventions:marketplace-lint [path]` | read-only report on a marketplace: catalog and manifests, skills frontmatter, README inventory, CI, repository layout, configuration. A verdict, then the findings by area with the fix for each |
+| `/conventions:marketplace-init {name} [path]` | scaffolds a new marketplace that passes those rules: catalog, a hello plugin, `AGENTS.md`, `docs/adr/`, `.ai/`, CI for GitLab or GitHub. It writes into an empty folder only, and never commits or pushes |
+
+Every rule has an ID and its reason in
+[`skills/marketplace-lint/references/marketplace-rules.md`](skills/marketplace-lint/references/marketplace-rules.md).
+`check_marketplace.py` is standard-library Python and also runs alone; `marketplace-init` copies
+it into the new marketplace's `tools/` for its CI:
+
+```bash
+python3 -I skills/marketplace-lint/scripts/check_marketplace.py <path>
+```
+
+A marketplace states its own choices in `marketplace.config.json` at its root, all optional:
+
+```json
+{
+  "MARKETPLACE_LICENSE": "MIT",
+  "MARKETPLACE_CATEGORIES": ["development", "documentation", "operations"]
+}
+```
+
+Without that file the check asks only that each plugin declares a license, and accepts any
+category. The configuration rules follow one convention: settings are flat `UPPER_SNAKE_CASE`
+keys of a `config.json`, shipped as defaults and overridden under `~/.config/ai/<marketplace>/`;
+secrets live in one file per service under `~/.config/ai/<service>/`, mode 600; one resolver,
+`ai_config.py`, reads both.
 
 ## Optional parts
 

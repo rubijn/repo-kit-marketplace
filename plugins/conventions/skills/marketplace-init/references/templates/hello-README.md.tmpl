@@ -1,0 +1,26 @@
+# {{HELLO}}
+
+Smoke test of `{{NAME}}`. One skill, `hello`, read-only.
+
+## Install
+
+```bash
+claude plugin marketplace add {{REPO_URL}}.git
+claude plugin install {{HELLO}}@{{NAME}}
+```
+
+Restart Claude Code, then run `/{{HELLO}}:hello`.
+
+## Skills
+
+### `hello`
+
+Shows the purpose, repository, contact and version of this marketplace, its plugins and skills,
+and where its one setting comes from.
+
+## Configuration
+
+`HELLO_GREETING`, default in [`config.json`](config.json). Override it in
+`~/.config/ai/{{NAME}}/{{HELLO}}/hello/config.json` (mode 600), or with a variable of the same
+name. `scripts/ai_config.py` is a copy of the resolver shipped with the `marketplace-lint` skill: never
+edit it, copy a newer one over it.
