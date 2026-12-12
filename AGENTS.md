@@ -36,7 +36,7 @@ the folder and show fictional numbered examples.
 | --- | --- |
 | `plugins/` | One folder per plugin, each with its skills |
 | `shared/` | Files copied into the skills by `tools/sync-shared.py`; `shared/tools/` holds the generic repository tools, copied to this repository's own `tools/` too |
-| `tools/` | `validate.py` (a copy of `shared/tools/validate.py`, never edited here), the sync script and the tests of the shared scripts and tools |
+| `tools/` | `validate.py` and `bump.py` (copies of `shared/tools/`, never edited here), the sync script and the tests of the shared scripts and tools |
 | `marketplace.config.json` | This repository's choices read by `tools/validate.py` and `marketplace-lint`: license, resolver reference, leak gate |
 | `.github/workflows/` | CI: `tools/validate.py`, the shared copies, every test suite, `claude plugin validate` |
 | `docs/adr/` | Architecture decision records: `NNNN-slug.md`, each with a `Tasks` checklist. An unticked task is not built. |
@@ -50,7 +50,7 @@ wins and this table needs fixing.
 | Topic | ADR | Built now? |
 | --- | --- | --- |
 | Cross-repository work lives in the hub of its system | 0001 | No: proposed on 2026-12-12, not accepted; no skill implements it |
-| `marketplace-init` ships `validate.py`, `bump.py`, `pack.py`, `vendor.py`; `marketplace-lint` reports a stale or modified copy | 0002 | Partly (4/10): generic `validate.py` in `shared/tools/`, same codes as the reference implementation, used by this repository with its CI. Open: the three other tools, the copies in both skills, `--update-tools`, `TLS-01` |
+| `marketplace-init` ships `validate.py`, `bump.py`, `pack.py`, `vendor.py`; `marketplace-lint` reports a stale or modified copy | 0002 | Partly (5/11): generic `validate.py`, `bump.py` and `pack.py` in `shared/tools/`, the first two used by this repository with its CI. Open: `vendor.py`, the copies in both skills, `--update-tools`, `TLS-01` |
 
 ## Commands
 
@@ -58,6 +58,7 @@ wins and this table needs fixing.
 python3 tools/sync-shared.py                     # copy shared/ into the skills
 python3 tools/validate.py --base-ref origin/main # generic house checks + leak gate (settings: marketplace.config.json)
 python3 tools/sync-shared.py --check             # the copies are current (CI runs it)
+python3 tools/bump.py bump patch --changed       # plugin.json and catalog together, for each changed plugin
 python3 -I -m unittest discover -s tools/tests -t tools/tests   # the shared scripts
 claude plugin validate . --strict                # the catalog
 claude plugin validate plugins/<name> --strict   # one plugin

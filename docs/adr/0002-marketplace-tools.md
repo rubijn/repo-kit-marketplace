@@ -140,8 +140,11 @@ its released versions and the SHA-256 of each.
 - [x] Same codes as the reference implementation on its repository, at the same commit (2026-12-12:
       identical on the clean tree and with 15 injected defects; no difference either on the five
       other marketplaces measured).
-- [ ] `shared/tools/bump.py`, `pack.py`, `vendor.py`, with their tests; `vendor.py` reads its
-      plugin, heading and preamble from the settings.
+- [x] `shared/tools/bump.py` and `pack.py`, with their tests (2026-12-12: same output as the
+      reference implementation, plugin zips byte-identical; `bump --changed` no longer bumps a
+      plugin twice, see its docstring).
+- [ ] `shared/tools/vendor.py`, with its tests; it reads its plugin, heading and preamble from
+      the settings.
 - [ ] `tools/sync-shared.py` copies them into both skills; `references/tools/releases.json`.
 - [ ] `marketplace-init`: writes `validate.py` and `bump.py`, `--with`, `--update-tools`, CI
       templates updated, tests.
