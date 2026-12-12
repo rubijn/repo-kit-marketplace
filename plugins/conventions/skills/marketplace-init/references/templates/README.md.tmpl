@@ -1,0 +1,29 @@
+# {{NAME}}
+
+{{PURPOSE}}
+
+Contact: {{OWNER_NAME}} — <{{OWNER_EMAIL}}>
+
+## Install
+
+Claude Code:
+
+```bash
+claude plugin marketplace add {{REPO_URL}}.git
+claude plugin install {{HELLO}}@{{NAME}}
+```
+
+Codex:
+
+```bash
+codex plugin marketplace add {{REPO_URL}}.git
+codex plugin add {{HELLO}}@{{NAME}}
+```
+
+Restart the tool after installing.
+
+## Plugins and skills
+
+| Plugin | Skill | Invocation | What it is for | Configuration | Doc |
+| --- | --- | --- | --- | --- | --- |
+| `{{HELLO}}` | `hello` | `/{{HELLO}}:hello` | Smoke test: what this marketplace is and ships | optional (`HELLO_GREETING`) | [README](plugins/{{HELLO}}/README.md) |

@@ -31,6 +31,8 @@ GENERIC_LEAKS = {
 # show numbered examples, which is not a reference to the records of another repository.
 RECORD_READERS = ("plugins/session/skills/resume/", "plugins/session/skills/whereami/",
                   "plugins/session/README.md", "plugins/conventions/",
+                  "shared/scripts/check_layout.py", "shared/scripts/check_marketplace.py",
+                  "shared/references/marketplace-rules.md",
                   "AGENTS.md", "README.md")
 ALLOWED_EMAIL = re.compile(r"noreply@anthropic\.com|@([a-z0-9-]+\.)*example\.(com|org)|git@github\.com|@AGENTS\.md")
 TEXT_SUFFIXES = {".md", ".py", ".sh", ".json", ".yaml", ".yml", ".toml", ".mjs", ".js", ".html", ".css", ".swift", ".txt", ".base"}

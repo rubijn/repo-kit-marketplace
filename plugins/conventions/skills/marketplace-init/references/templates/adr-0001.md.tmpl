@@ -1,0 +1,39 @@
+# ADR 0001 — Marketplace conventions: catalog, skills, secrets and configuration
+
+- **Status:** Accepted
+- **Date:** {{DATE}}
+
+## Context
+
+`{{NAME}}` was scaffolded by the `marketplace-init` skill. Its plugins are installed next to
+those of other marketplaces, by the same people, on the same machines: a user should not learn
+one set of paths and habits per marketplace.
+
+## Decision
+
+Follow the marketplace rules that `tools/check_marketplace.py` checks:
+
+- one catalog, `.claude-plugin/marketplace.json`; skills only, no `commands/`; `version` equal
+  in `plugin.json` and the catalog, changed for any content change;
+- settings in a shipped `config.json`, flat `UPPER_SNAKE` keys, overridden by
+  `~/.config/ai/{{NAME}}/<plugin>/[<skill>/]config.json` and by a variable of the same name,
+  resolved by a copy of `ai_config.py`;
+- one secret file per service under `~/.config/ai/<service>/`, mode 600, read in-process, never
+  in the chat, a command line or a log;
+- this marketplace's own choices in `marketplace.config.json`: first-party plugins are licensed
+  `{{LICENSE}}`.
+
+## Rejected options
+
+- Own conventions per marketplace: users would learn one set of paths per marketplace.
+
+## Consequences
+
+The `marketplace-lint` skill checks this repository like any other. A newer `ai_config.py`,
+`check_marketplace.py` or `check_layout.py` is copied here from that skill.
+
+## Tasks
+
+- [x] Catalog, hello plugin and its `config.json` scaffolded
+- [x] `scripts/ai_config.py`, `tools/check_marketplace.py` and `tools/check_layout.py` copied
+- [x] CI runs `claude plugin validate`, `check_marketplace.py` and an `ai_config.py` check

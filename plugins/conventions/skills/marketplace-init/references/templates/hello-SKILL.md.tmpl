@@ -1,0 +1,35 @@
+---
+name: hello
+description: Show what {{NAME}} is for, its repository, its main contact, the installed {{HELLO}} version, the plugins and skills it ships, and where its settings come from. Use when the user asks what {{NAME}} offers, who maintains it, whether {{HELLO}} is installed, or to test that {{NAME}} works.
+allowed-tools: ["Read", "Bash(python3 -I ${CLAUDE_PLUGIN_ROOT}/scripts/ai_config.py show:*)"]
+---
+
+# Hello from {{NAME}}
+
+Report what this marketplace is and what it ships, from the plugin's own files only. Never
+answer from memory or from another marketplace's catalog.
+
+1. Read `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json`: `name` and `version`, as written.
+2. Read `${CLAUDE_PLUGIN_ROOT}/skills/hello/references/marketplace.md`: the text under
+   `## Purpose`, `## Repository`, `## Contact`, and the rows under `## Plugins and skills`.
+3. Run `python3 -I ${CLAUDE_PLUGIN_ROOT}/scripts/ai_config.py show {{NAME}} {{HELLO}} hello`. It
+   prints `HELLO_GREETING` and the level it came from: the plugin default, or the user's
+   `~/.config/ai/{{NAME}}/…/config.json`.
+4. Print, with the values copied from those files:
+
+```text
+<HELLO_GREETING>
+  purpose:    <Purpose>
+  repository: <Repository>
+  contact:    <Contact>
+  plugin:     <name> <version>
+  setting:    HELLO_GREETING from <level>
+
+Plugins and skills:
+  <one line per row: invocation — what it is for>
+
+✓ {{NAME}} OK
+```
+
+If a file is missing or a value is empty, print what you found, name what is missing, and end
+with `✗ {{NAME}} incomplete: <what>` instead of the last line. Invent nothing.
