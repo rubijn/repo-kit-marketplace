@@ -33,7 +33,9 @@ RECORD_READERS = ("plugins/session/skills/resume/", "plugins/session/skills/wher
                   "plugins/session/README.md", "plugins/conventions/",
                   "shared/scripts/check_layout.py", "shared/scripts/check_marketplace.py",
                   "shared/references/marketplace-rules.md",
-                  "AGENTS.md", "README.md")
+                  "AGENTS.md", "README.md",
+                  # This repository's own records, and the agent material that cites them.
+                  "docs/adr/", ".ai/")
 ALLOWED_EMAIL = re.compile(r"noreply@anthropic\.com|@([a-z0-9-]+\.)*example\.(com|org)|git@github\.com|@AGENTS\.md")
 TEXT_SUFFIXES = {".md", ".py", ".sh", ".json", ".yaml", ".yml", ".toml", ".mjs", ".js", ".html", ".css", ".swift", ".txt", ".base"}
 
