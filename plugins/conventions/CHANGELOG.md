@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- `marketplace-lint` knows the keys of `marketplace.config.json` read by the generic
+  repository tools (`MARKETPLACE_RESOLVER_REFERENCE`, `MARKETPLACE_INVENTORY`,
+  `MARKETPLACE_VENDOR_*`, `MARKETPLACE_LEAK_*`): MKT-08 no longer rejects them, and reports a
+  misspelling. `references/marketplace-rules.md` lists them.
+
 ## 0.2.0
 
 - New skill `marketplace-lint`: read-only check of a plugin marketplace (catalog, skills, README

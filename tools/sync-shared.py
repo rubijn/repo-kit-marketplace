@@ -2,7 +2,8 @@
 """Copy the files under shared/ into every skill that uses them.
 
 A skill folder is self-contained (other marketplaces vendor skills one at a time), so a file
-several skills need is kept once under shared/ and copied into each of them. Edit the copy
+several skills need is kept once under shared/ and copied into each of them. The generic
+repository tools under shared/tools/ are also copied to this repository's own tools/. Edit the copy
 under shared/, never the one inside a skill, then run this script.
 
     python3 tools/sync-shared.py           # copy
@@ -42,21 +43,29 @@ COPIES: dict[str, tuple[str, ...]] = {
 }
 
 
+# shared file -> repository paths that receive it (the generic repository tools)
+FILE_COPIES: dict[str, tuple[str, ...]] = {
+    "tools/validate.py": ("tools/validate.py",),
+    "tools/bump.py": ("tools/bump.py",),
+}
+
+
 def main() -> int:
     check = "--check" in sys.argv[1:]
     stale = []
-    for rel, skills in COPIES.items():
+    pairs = [(rel, f"{skill}/{rel}") for rel, skills in COPIES.items() for skill in skills]
+    pairs += [(rel, dst) for rel, dsts in FILE_COPIES.items() for dst in dsts]
+    for rel, dst_rel in pairs:
         src = ROOT / "shared" / rel
-        for skill in skills:
-            dst = ROOT / skill / rel
-            if dst.exists() and dst.read_bytes() == src.read_bytes():
-                continue
-            if check:
-                stale.append(str(dst.relative_to(ROOT)))
-                continue
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
-            print(f"copied {rel} -> {skill}/{rel}")
+        dst = ROOT / dst_rel
+        if dst.exists() and dst.read_bytes() == src.read_bytes():
+            continue
+        if check:
+            stale.append(str(dst.relative_to(ROOT)))
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        print(f"copied {rel} -> {dst_rel}")
     if stale:
         print("stale copies (run python3 tools/sync-shared.py):", *stale, sep="\n  ")
         return 1

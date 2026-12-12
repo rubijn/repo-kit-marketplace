@@ -36,6 +36,14 @@ SETTINGS = {
     "MARKETPLACE_LICENSE": (str, "license expected of first-party plugins, an SPDX id or LicenseRef-…"),
     "MARKETPLACE_CATEGORIES": (list, "closed list of catalog categories"),
     "MARKETPLACE_FORMER_RESOLVERS": (list, "file names the resolver had before ai_config.py"),
+    # read by tools/validate.py only; listed so that a misspelling is reported
+    "MARKETPLACE_RESOLVER_REFERENCE": (str, "repo-relative path of the reference ai_config.py"),
+    "MARKETPLACE_INVENTORY": (bool, "README tables list exactly the skills on disk"),
+    "MARKETPLACE_VENDOR_PLUGIN": (str, "the plugin that holds vendored third-party content"),
+    "MARKETPLACE_VENDOR_DIRECTIVE_HEADING": (str, "heading of the local directive of a vendored skill"),
+    "MARKETPLACE_VENDOR_DIRECTIVE_PREAMBLE": (str, "first paragraph of that section"),
+    "MARKETPLACE_LEAK_PATTERNS": (str, "file of private leak patterns; set: the leak gate runs"),
+    "MARKETPLACE_LEAK_RECORDS_ALLOWED": (list, "path prefixes allowed to name decision records"),
 }
 
 RULES = {
