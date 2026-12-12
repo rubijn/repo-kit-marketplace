@@ -46,6 +46,7 @@ COPIES: dict[str, tuple[str, ...]] = {
 # shared file -> repository paths that receive it (the generic repository tools)
 FILE_COPIES: dict[str, tuple[str, ...]] = {
     "tools/validate.py": ("tools/validate.py",),
+    "tools/bump.py": ("tools/bump.py",),
 }
 
 
