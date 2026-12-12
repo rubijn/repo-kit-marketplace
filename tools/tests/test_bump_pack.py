@@ -190,7 +190,7 @@ class PackTest(Base):
 
 class VersionLineTest(unittest.TestCase):
     def test_each_tool_carries_a_version(self):
-        for name in ("validate.py", "bump.py", "pack.py"):
+        for name in ("validate.py", "bump.py", "pack.py", "vendor.py"):
             text = (REPO / "shared" / "tools" / name).read_text(encoding="utf-8")
             self.assertRegex(text, r'(?m)^TOOL_VERSION = "\d+\.\d+\.\d+"$', name)
 

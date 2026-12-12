@@ -143,8 +143,9 @@ its released versions and the SHA-256 of each.
 - [x] `shared/tools/bump.py` and `pack.py`, with their tests (2026-12-12: same output as the
       reference implementation, plugin zips byte-identical; `bump --changed` no longer bumps a
       plugin twice, see its docstring).
-- [ ] `shared/tools/vendor.py`, with its tests; it reads its plugin, heading and preamble from
-      the settings.
+- [x] `shared/tools/vendor.py`, with its tests; it reads its plugin, heading and preamble from
+      the settings (2026-12-12: same output as the reference implementation for `check`, `list`,
+      `outdated` and four real re-syncs at the pinned commit, which left the tree unchanged).
 - [ ] `tools/sync-shared.py` copies them into both skills; `references/tools/releases.json`.
 - [ ] `marketplace-init`: writes `validate.py` and `bump.py`, `--with`, `--update-tools`, CI
       templates updated, tests.
