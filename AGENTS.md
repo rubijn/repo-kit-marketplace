@@ -50,7 +50,7 @@ wins and this table needs fixing.
 | Topic | ADR | Built now? |
 | --- | --- | --- |
 | Cross-repository work lives in the hub of its system | 0001 | No: proposed on 2026-12-12, not accepted; no skill implements it |
-| `marketplace-init` ships `validate.py`, `bump.py`, `pack.py`, `vendor.py`; `marketplace-lint` reports a stale or modified copy | 0002 | Partly (11/12): the four generic tools in `shared/tools/` with `releases.json`, shipped by `marketplace-init` (`--update-tools`) and checked by `marketplace-lint` (TLS-01), `conventions` 0.3.0; `validate.py` and `bump.py` used by this repository. Open: the rollout to the other marketplaces |
+| `marketplace-init` ships `validate.py`, `bump.py`, `pack.py`, `vendor.py`; `marketplace-lint` reports a stale or modified copy | 0002 | Yes (12/12, 2026-12-12): the four generic tools in `shared/tools/` with `releases.json`, shipped by `marketplace-init` (`--update-tools`) and checked by `marketplace-lint` (TLS-01); `validate.py` and `bump.py` used by this repository, and every other marketplace moved to them |
 
 ## Commands
 

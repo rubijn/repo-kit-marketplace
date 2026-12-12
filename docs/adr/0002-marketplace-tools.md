@@ -159,5 +159,9 @@ its released versions and the SHA-256 of each.
 - [x] This repository: generic `tools/validate.py` with the leak gate, GitHub Actions workflow;
       `marketplace-lint` passes DOC-04.
 - [x] `conventions` plugin: version, README, CHANGELOG (0.3.0).
-- [ ] Rollout (§ 5, steps 2 and 3): the reference implementation's repository moves to the
-      generic tools with `--update-tools --replace-local`, then each other marketplace.
+- [x] Rollout (§ 5, steps 2 and 3): the reference implementation's repository moves to the
+      generic tools with `--update-tools --replace-local`, then each other marketplace
+      (2026-12-12: the five other marketplaces of the Context, each with its choices in
+      `marketplace.config.json` and the same findings before and after on its own tree, clean
+      and with defects injected; one deliberate difference: a leftover former resolver is now
+      reported as such).
