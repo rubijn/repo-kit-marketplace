@@ -108,6 +108,29 @@ class Lint(unittest.TestCase):
         self.assertIn(("CFG-04", "plugins/demo-hello/scripts/x.py:1"), rules)
         self.assertNotIn(("CFG-04", "plugins/demo-hello/scripts/x.py:2"), rules)
 
+    def test_config_home_without_slash_and_former_path_declared_above_pass(self):
+        script = self.root / "plugins/demo-hello/scripts/x.sh"
+        script.write_text(
+            'HOME_AI="${AI_CONFIG_HOME:-$HOME/.config/ai}"\n'
+            'printf "deprecated: move it\\n" >&2\n'
+            'printf "%s" "~/.config/demo/.env"\n'
+            'echo "~/.config/aim/x"\n'
+            'echo "~/.config/demo/y"\n')
+        rules = [(f["rule"], f["path"]) for f in self.lint()[1]["findings"] if f["rule"] == "CFG-04"]
+        self.assertEqual(rules, [("CFG-04", "plugins/demo-hello/scripts/x.sh:4"),
+                                 ("CFG-04", "plugins/demo-hello/scripts/x.sh:5")])
+
+    def test_block_scalar_description_is_read_as_its_text(self):
+        skill = self.root / "plugins/demo-hello/skills/hello/SKILL.md"
+        text = skill.read_text()
+        start = text.index("description:")
+        end = text.index("\n", start)
+        block = "description: >-\n  Use when the user wants a hello,\n  in a folded block.\n"
+        skill.write_text(text[:start] + block + text[end + 1:])
+        self.assertNotIn("SKL-02", self.rules("FAIL"))
+        skill.write_text(text[:start] + block.replace("a hello", "a <hello>") + text[end + 1:])
+        self.assertIn("SKL-02", self.rules("FAIL"))
+
     def test_version_drift_and_angle_brackets_fail(self):
         self.manifest(version="0.2.0")
         skill = self.root / "plugins/demo-hello/skills/hello/SKILL.md"

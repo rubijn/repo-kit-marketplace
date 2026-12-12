@@ -81,7 +81,7 @@ default in the plugin and overridden under `~/.config/ai/<marketplace>/`; a secr
 | CFG-01 | A shipped `config.json` (`<plugin>/` or `<plugin>/skills/<skill>/`) holds an object with flat `UPPER_SNAKE` keys, none ending in `_TOKEN`, `_API_KEY`, `_SECRET`, `_PASSWORD`, `_PRIVATE_KEY` | Defaults are committed and copied into every install; the environment overrides a key by its name | Rename the key; move a secret to `~/.config/ai/<service>/<profile>.json` |
 | CFG-02 | Every `ai_config.py` of the marketplace is identical; FAIL when it differs from the reference of the same version, WARN when it is another version, or when a plugin still carries a file named in `MARKETPLACE_FORMER_RESOLVERS` | One resolver, reviewed once | Copy the reference `ai_config.py` over each copy |
 | CFG-03 | No dotenv `source`d into the shell, no `curl -u user:secret`, no `--token` / `--api-key` / `--password` option | The secret would reach the transcript, `ps` or shell history | Read it in-process: `ai_config.secrets()` |
-| CFG-04 | A script names no configuration root outside `~/.config/ai/` (`~/.config/<tool>/`, `~/.claude/skills/.env`) unless the line says it is a former path (`former`, `legacy` or `deprecated`) | One root is one place to look, to back up and to protect | Use `ai_config.load()`; keep the former path one release as a marked fallback |
+| CFG-04 | A script names no configuration root outside `~/.config/ai/` (`~/.config/<tool>/`, `~/.claude/skills/.env`) unless the line, or the line above it, says it is a former path (`former`, `legacy` or `deprecated`) | One root is one place to look, to back up and to protect | Use `ai_config.load()`; keep the former path one release as a marked fallback |
 
 ## TLS — repository tools
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.1
+
+- `marketplace-lint` (`check_marketplace.py` 2.1.1) drops three false positives:
+  - SKL-02 read the `>` of a `description: >-` block scalar as part of the description; the
+    text of the block is read now, so a real `<` or `>` in it still fails;
+  - CFG-04 took `~/.config/ai` without a trailing slash (`${AI_CONFIG_HOME:-$HOME/.config/ai}`)
+    for a foreign configuration root;
+  - CFG-04 accepts a former path when the line above it says so (`deprecated:`, `former`), as in
+    a deprecation message printed over two lines.
+
 ## 0.3.0
 
 - The generic repository tools `validate.py`, `bump.py`, `pack.py` and `vendor.py` ship in

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# check_marketplace 2.1.0 - edit shared/scripts/check_marketplace.py only; tools/sync-shared.py writes the copies
+# check_marketplace 2.1.1 - edit shared/scripts/check_marketplace.py only; tools/sync-shared.py writes the copies
 """Check a Claude Code / Codex plugin marketplace against the marketplace rules.
 
 The rules, their IDs and the reason for each are in ../references/marketplace-rules.md.
@@ -82,9 +82,10 @@ SECRET_KEY = re.compile(r"(_TOKEN|_API_KEY|_SECRET|_PASSWORD|_PRIVATE_KEY)$")
 SHELL_SECRET = re.compile(
     r"^\s*(set -a;\s*)?(source|\.)\s+\S*\.env\b|^\s*(curl\b.*\s)?-u\s+\"?\$\{?\w+\}?:\$\{?\w+")
 ARGV_SECRET = re.compile(r"""add_argument\(\s*["']--(token|api-key|password|secret)\b""")
-FOREIGN_CONFIG = re.compile(r"\.config/(?!ai/)[\w.-]+|\.claude/skills/\.env")
+FOREIGN_CONFIG = re.compile(r"\.config/(?!ai(?![\w.-]))[\w.-]+|\.claude/skills/\.env")
 DECLARED_FORMER = re.compile(r"former|legacy|deprecat", re.IGNORECASE)
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
+BLOCK_SCALAR = re.compile(r"^[>|][-+]?\d*$")  # `description: >-`: the text is on the lines below
 
 
 @dataclass
@@ -125,7 +126,8 @@ def frontmatter(text: str) -> dict[str, str]:
         top = re.match(r"^([A-Za-z0-9_-]+)\s*:\s*(.*)$", line)
         if top:
             current = top.group(1)
-            keys[current] = top.group(2).strip()
+            value = top.group(2).strip()
+            keys[current] = "" if BLOCK_SCALAR.match(value) else value
         elif current and line.startswith((" ", "\t")):
             keys[current] += " " + line.strip()
     return keys
@@ -362,10 +364,11 @@ def check_config(root: Path, plugins, reference: Path | None, settings: dict, re
                     rep.fail("CFG-03", where, "a dotenv sourced into the shell, or a credential in argv")
                 if is_code and ARGV_SECRET.search(line):
                     rep.fail("CFG-03", where, "a secret as a command-line option: read it in-process")
+                declared = DECLARED_FORMER.search(line) or (number > 1 and DECLARED_FORMER.search(lines[number - 2]))
                 if is_code and path.name not in (RESOLVER, *former_names) and FOREIGN_CONFIG.search(line) \
-                        and not DECLARED_FORMER.search(line):
+                        and not declared:
                     rep.fail("CFG-04", where, "configuration outside ~/.config/ai/: use ai_config.py, or "
-                                              "say on the line that it is a former path")
+                                              "say on the line, or the one above, that it is a former path")
 
 
 def check_tools(root: Path, reference: Path | None, rep: Report) -> None:
