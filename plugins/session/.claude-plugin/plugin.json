@@ -1,7 +1,7 @@
 {
   "name": "session",
   "displayName": "Session",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Pick a working session up where it stopped: where the project stands, a handoff memo checked against the code, and pending decisions asked one at a time.",
   "author": {
     "name": "rubijn",
