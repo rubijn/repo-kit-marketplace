@@ -2,7 +2,7 @@
 name: commit-mr
 description: Commit, push and open a GitLab merge request or a GitHub pull request in one pass — checks the branch (creates a feature branch off the default branch instead of committing on it), writes a Conventional Commits message, commits, pushes with an explicit refspec that can never land on the default branch, then opens the MR (glab) or PR (gh) if the CLI is logged in and none exists for the branch. Use when the user asks to commit and push, open an MR or a PR, or "commit + push + MR".
 disable-model-invocation: true
-allowed-tools: ["Read", "AskUserQuestion", "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git add:*)", "Bash(git commit:*)", "Bash(git fetch:*)", "Bash(git switch:*)", "Bash(git branch:*)", "Bash(git rev-parse:*)", "Bash(git symbolic-ref:*)", "Bash(git remote:*)", "Bash(git push:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py auth status:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py mr list:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py mr view:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py mr create:*)", "Bash(gh auth status:*)", "Bash(gh pr list:*)", "Bash(gh pr view:*)", "Bash(gh pr create:*)"]
+allowed-tools: ["Read", "AskUserQuestion", "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "Bash(git add:*)", "Bash(git commit:*)", "Bash(git fetch:*)", "Bash(git switch:*)", "Bash(git branch:*)", "Bash(git rev-parse:*)", "Bash(git symbolic-ref:*)", "Bash(git remote:*)", "Bash(git push:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py auth status:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py mr list:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py mr view:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py mr create:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py wait:*)", "Bash(gh auth status:*)", "Bash(gh pr list:*)", "Bash(gh pr view:*)", "Bash(gh pr create:*)"]
 ---
 
 <role>
@@ -74,6 +74,12 @@ Run the steps in order. Stop at the first failure and say which step failed and 
      nothing.
    - Otherwise `python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py mr create --source-branch <B> --target-branch <default>
      --remove-source-branch --yes --title "<commit subject>" --description "<body>"`.
+   - To follow its pipeline, only when the user wants the result now: run
+     `python3 -I ${CLAUDE_SKILL_DIR}/scripts/glab_run.py wait` **in the background** and report
+     when it ends; never a polling loop of your own. It follows the branch and merge request
+     pipelines of HEAD, stops at once when they are already finished, and ends on an error or
+     when no pipeline appears instead of waiting: exit 0 success, 1 failed (failed jobs listed),
+     3 manual job, 4 timeout, 2 GitLab could not be asked.
 
    **GitHub.** `gh` finds the repository and its host from `origin` itself.
    - `gh auth status`: not logged in → stop here, print the "create a pull request" URL the push

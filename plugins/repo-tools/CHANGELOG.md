@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0
+
+- `glab_run.py wait` (in `commit-mr` and `worktree-cleanup`): follows every pipeline of a commit,
+  branch and merge request alike, to the end, and lists the failed jobs. It returns at once when
+  they are already finished and stops on an API error or when no pipeline appears, where
+  hand-written polling loops kept waiting. `commit-mr` uses it, in the background, when the
+  user wants the pipeline result.
+
 ## 0.4.0
 
 - New skill `claude-move`: moves a project directory and repoints Claude Code's local state at

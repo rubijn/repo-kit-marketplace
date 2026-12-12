@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- `whereami`: its copy of `glab_run.py` gains `wait` (follow a pipeline to the end); the skill
+  itself does not use it.
+
 ## 0.2.0
 
 - New skill `resume`: picks a handoff memo in `.ai/handoff/`, checks it against the branch and

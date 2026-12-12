@@ -223,3 +223,75 @@ class ConfigPath(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Wait(unittest.TestCase):
+    """glab_run.py wait: follow() with a fake GitLab and a fake clock, no network."""
+
+    def run_follow(self, answers, jobs=None, timeout=900, appear=120):
+        clock = [0.0]
+        lines = []
+        calls = iter(answers)
+
+        def fetch(path):
+            if "/jobs" in path:
+                return True, jobs or []
+            return next(calls)
+
+        def sleep(seconds):
+            clock[0] += seconds
+
+        code = glab_run.follow(fetch, "a" * 40, timeout, 15, appear, now=lambda: clock[0],
+                               sleep=sleep, out=lines.append)
+        return code, lines, clock[0]
+
+    def pipes(self, *states):
+        return True, [{"id": 100 + i, "status": s, "ref": "feat/x", "web_url": f"u{i}"}
+                      for i, s in enumerate(states)]
+
+    def test_already_finished_returns_at_once(self):
+        code, lines, waited = self.run_follow([self.pipes("success", "success")])
+        self.assertEqual((code, waited), (0, 0.0))
+        self.assertEqual(len([l for l in lines if l.startswith("success")]), 2)
+
+    def test_waits_for_the_branch_and_the_merge_request_pipelines(self):
+        code, _, waited = self.run_follow([self.pipes("running", "pending"), self.pipes("success", "running"),
+                                           self.pipes("success", "success")])
+        self.assertEqual((code, waited), (0, 30.0))
+
+    def test_failure_lists_the_failed_jobs(self):
+        code, lines, _ = self.run_follow([self.pipes("failed", "success")],
+                                         jobs=[{"name": "validate:cli", "stage": "validate", "web_url": "j"}])
+        self.assertEqual(code, 1)
+        self.assertTrue(any("failed job: validate:cli" in l for l in lines))
+
+    def test_manual_job_is_its_own_code(self):
+        self.assertEqual(self.run_follow([self.pipes("manual")])[0], 3)
+
+    def test_errors_end_it_instead_of_waiting(self):
+        code, lines, waited = self.run_follow([(False, "401 Unauthorized")] * 3)
+        self.assertEqual(code, 2)
+        self.assertLess(waited, 60)
+        self.assertIn("401", lines[-1])
+
+    def test_one_transient_error_is_retried(self):
+        self.assertEqual(self.run_follow([(False, "502"), self.pipes("success")])[0], 0)
+
+    def test_no_pipeline_ends_after_appear(self):
+        code, lines, waited = self.run_follow([(True, [])] * 20, appear=60)
+        self.assertEqual(code, 2)
+        self.assertLessEqual(waited, 75)
+        self.assertIn("no pipeline", lines[-1])
+
+    def test_timeout_after_errors_says_why(self):
+        code, lines, _ = self.run_follow([(False, "404 Not Found"), (False, "404 Not Found")], timeout=10)
+        self.assertEqual(code, 4)
+        self.assertIn("404", lines[-1])
+
+    def test_timeout(self):
+        code, lines, waited = self.run_follow([self.pipes("running")] * 100, timeout=90)
+        self.assertEqual(code, 4)
+        self.assertIn("timeout", lines[-1])
+
+    def test_wait_is_not_passed_to_glab(self):
+        self.assertIsNotNone(glab_run.refused(["wait"]))  # only main() routes it, before refused()

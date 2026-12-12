@@ -15,7 +15,7 @@
       "name": "repo-tools",
       "displayName": "Repo tools",
       "description": "Link a project to the other repositories it works with, clean up merged worktrees and branches, ship a change from commit to merge or pull request, and move a project without losing its Claude Code state.",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"
@@ -43,7 +43,7 @@
       "name": "session",
       "displayName": "Session",
       "description": "Pick a working session up where it stopped: where the project stands, a handoff memo checked against the code, and pending decisions asked one at a time.",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"

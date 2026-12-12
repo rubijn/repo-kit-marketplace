@@ -115,7 +115,8 @@ The rules a change must keep:
   key in a `config.json` is an error; `tools/validate.py` fails a shipped one. No component asks
   for a secret in chat, prints one, or reads such a file with `cat`, `source` or `Read`.
 - **Shared today**: `scripts/ai_config.py`, `references/config.md` (configuration);
-  `scripts/gitlab_auth.py`, `scripts/glab_run.py` (GitLab access per instance, tests in
+  `scripts/gitlab_auth.py`, `scripts/glab_run.py` (GitLab access per instance, and `glab_run.py
+  wait`, the one way to follow a pipeline: no hand-written polling loop in a skill; tests in
   `tools/tests/test_gitlab_auth.py`); `references/commit-message.md`; `scripts/render.py` (the
   headless page check of the `explain` skills); `scripts/check_layout.py` (the layout check, for
   `repo-layout` and the two marketplace skills); `scripts/check_marketplace.py` and
