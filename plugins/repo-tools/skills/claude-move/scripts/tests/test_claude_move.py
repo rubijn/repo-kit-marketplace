@@ -132,6 +132,40 @@ class Move(unittest.TestCase):
         self.assertIn("refused", result.stdout)
         self.assertTrue(self.src.is_dir())
 
+    def test_after_move_repoints_the_state_of_a_directory_already_moved(self):
+        self.src.rename(self.dest)
+        dry = self.run_script(str(self.src), str(self.dest), "--after-move")
+        self.assertEqual(dry.returncode, 0, dry.stdout + dry.stderr)
+        self.assertIn("state only", dry.stdout)
+        self.assertTrue(self.state.is_dir())
+
+        result = self.run_script(str(self.src), str(self.dest), "--after-move", "--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((self.dest / "README.md").read_text(), "hello\n")
+        self.assertFalse(self.src.exists())
+        self.assertFalse(self.state.exists())
+        new_state = self.claude / "projects" / encode(self.dest)
+        self.assertEqual(json.loads((new_state / "session.jsonl").read_text())["cwd"], str(self.dest))
+        projects = json.loads((self.claude / ".claude.json").read_text())["projects"]
+        self.assertIn(str(self.dest), projects)
+        self.assertNotIn(str(self.src), projects)
+        self.assertIn(str(self.sibling), projects)
+        self.assertIn(json.dumps(str(self.dest)), (self.claude / "history.jsonl").read_text())
+
+    def test_after_move_refusals(self):
+        still_there = self.run_script(str(self.src), str(self.sibling), "--after-move", "--apply")
+        self.assertEqual(still_there.returncode, 1)
+        self.assertIn("still exists", still_there.stderr)
+        missing = self.run_script(str(self.work / "gone"), str(self.work / "nowhere"), "--after-move")
+        self.assertEqual(missing.returncode, 1)
+        self.assertIn("is not a directory", missing.stderr)
+        self.assertTrue(self.state.is_dir())
+
+    def test_after_move_says_when_the_old_path_is_unknown(self):
+        result = self.run_script(str(self.work / "never-was"), str(self.sibling), "--after-move")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Nothing in Claude Code's state names", result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

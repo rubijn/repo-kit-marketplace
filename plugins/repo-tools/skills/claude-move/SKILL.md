@@ -1,7 +1,7 @@
 ---
 name: claude-move
-description: Move a local project directory and repoint Claude Code's local state (sessions, memory, trust, history) at the new path. Use when the user runs the claude-move skill with a source path and a destination path.
-argument-hint: <source_path> <dest_path>
+description: Move a local project directory and repoint Claude Code's local state (sessions, memory, trust, history) at the new path. Use when the user runs the claude-move skill with a source and a destination path, also for a directory already moved by hand.
+argument-hint: <source_path> <dest_path> [--after-move]
 disable-model-invocation: true
 allowed-tools: ["Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/claude_move.py:*)"]
 ---
@@ -18,9 +18,14 @@ then rewrites:
 
 `dest_path` follows `mv`: an existing directory means "move into it".
 
+**Already moved** (a plain `mv`, a file manager): add `--after-move` to both commands below.
+`source_path` is then the old path, exactly as it was, and `dest_path` the directory where the
+project is now. The script leaves the directory alone and repoints the state only. Without the
+old path, ask for it; never guess it.
+
 ## Steps
 
-1. If `$ARGUMENTS` does not hold exactly two paths, ask for them and stop.
+1. If `$ARGUMENTS` does not hold exactly two paths (besides `--after-move`), ask for them and stop.
 2. Dry run — it changes nothing:
 
    ```bash
@@ -42,6 +47,9 @@ then rewrites:
   listed pid the user confirms is not Claude.
 - **Destination exists, its parent is missing, or it is inside the source** — relay the message;
   do not create directories or pick another path for them.
+- **With `--after-move`: the old path still exists, or the new one is not a directory** — the
+  project was not moved, or the paths are swapped. Relay the message. A plan that names no state
+  dir and no global file means the old path is not the one Claude Code knew: ask for it again.
 
 Exit 2 means it failed after the directory moved: relay the output verbatim and point at the
 backup directory under `~/.claude/backups/claude-move-*`. Do not try to repair state by hand.
