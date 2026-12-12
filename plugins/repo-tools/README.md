@@ -117,6 +117,17 @@ python3 skills/claude-move/scripts/claude_move.py <source> <dest>           # dr
 python3 skills/claude-move/scripts/claude_move.py <source> <dest> --apply
 ```
 
+When the directory was already moved some other way, `--after-move` repoints the state without
+touching the directory: `/repo-tools:claude-move {old path} {new path} --after-move`, or
+
+```bash
+python3 skills/claude-move/scripts/claude_move.py <old path> <new path> --after-move           # dry run
+python3 skills/claude-move/scripts/claude_move.py <old path> <new path> --after-move --apply
+```
+
+The old path is given as it was then; it must no longer exist, and the new one must be the
+project's directory. To move several projects, run the command once for each.
+
 Requirements: Python 3.10 or later, standard library only.
 
 ## GitLab access

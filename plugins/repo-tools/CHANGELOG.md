@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- `claude-move --after-move`: for a directory that was already moved by hand. It leaves the
+  directory alone and repoints Claude Code's state from the old path to the new one, with the
+  same dry run, backups and refusals. It refuses when the old path still exists, and says so
+  when nothing in the state names it.
+
 ## 0.5.0
 
 - `glab_run.py wait` (in `commit-mr` and `worktree-cleanup`): follows every pipeline of a commit,

@@ -8,6 +8,7 @@ in ~/.claude/history.jsonl. This script moves the directory and rewrites all of 
 
     claude_move.py <source> <dest>            # dry run: print the plan, change nothing
     claude_move.py <source> <dest> --apply    # do it
+    claude_move.py <old> <new> --after-move   # the directory was already moved: state only
 
 Stdlib only. Every file it rewrites is copied first to
 ~/.claude/backups/claude-move-<timestamp>/. Exit 0 ok, 1 refused, 2 failed mid-way.
@@ -258,6 +259,25 @@ def resolve_args(src_arg: str, dest_arg: str) -> tuple[Path, Path]:
     return src, dest
 
 
+def resolve_after_move(src_arg: str, dest_arg: str) -> tuple[Path, Path]:
+    """The directory is already at `dest`: `src` is where it was, and no longer exists."""
+    dest = Path(dest_arg).expanduser()
+    if not dest.is_dir():
+        sys.exit(f"refused: {dest} is not a directory. With --after-move, it is where the project is now.")
+    dest = dest.resolve()
+
+    # The old path cannot be resolved any more: take it as written, made absolute.
+    src = Path(os.path.abspath(Path(src_arg).expanduser()))
+    if src.exists():
+        sys.exit(f"refused: {src} still exists, so it was not moved. Run without --after-move.")
+    if src == dest or str(dest).startswith(str(src) + "/") or str(src).startswith(str(dest) + "/"):
+        sys.exit("refused: the old path and the new one are inside each other.")
+    for protected in (Path.home(), Path("/"), CLAUDE_DIR, GLOBAL_CONFIG):
+        if protected == src or str(protected).startswith(str(src) + "/"):
+            sys.exit(f"refused: {src} holds {protected}.")
+    return src, dest
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("source")
@@ -266,9 +286,17 @@ def main() -> int:
     parser.add_argument(
         "--force", action="store_true", help="proceed although a live Claude session is inside the source"
     )
+    parser.add_argument(
+        "--after-move", action="store_true",
+        help="the directory was already moved from <source> to <dest>: repoint the state only",
+    )
     args = parser.parse_args()
 
-    src, dest = resolve_args(args.source, args.dest)
+    if args.after_move:
+        src, dest = resolve_after_move(args.source, args.dest)
+    else:
+        src, dest = resolve_args(args.source, args.dest)
+    here = dest if args.after_move else src  # where the project's files are right now
     mover = Mover(src, dest)
     mover.plan_project_dirs()
 
@@ -277,7 +305,8 @@ def main() -> int:
     if mover.remap(cwd) is not None:
         live.append(f"this process, in {cwd}")
 
-    print(f"{'APPLY' if args.apply else 'DRY RUN'}: {src}  ->  {dest}\n")
+    print(f"{'APPLY' if args.apply else 'DRY RUN'}: {src}  ->  {dest}"
+          f"{'   (directory already moved: state only)' if args.after_move else ''}\n")
     print("Project state dirs (~/.claude/projects):")
     for old, new in mover.dir_renames:
         print(f"  {old.name}\n    -> {new.name}{'   (merge into existing)' if new.exists() else ''}")
@@ -301,14 +330,16 @@ def main() -> int:
     if not planned:
         print("  none")
 
-    in_project = [rel for rel in IN_PROJECT_CHECK if (t := read_text(src / rel)) and mover.path_re.search(t)]
+    in_project = [rel for rel in IN_PROJECT_CHECK if (t := read_text(here / rel)) and mover.path_re.search(t)]
     if in_project:
         print("\nInside the project, still naming the old path (not rewritten — review by hand):")
         for rel in in_project:
             print(f"  {rel}")
-    git = src / ".git"
+    git = here / ".git"
     if git.is_file() or (git / "worktrees").is_dir():
         print(f"\nGit worktrees involved: run `git -C {dest} worktree repair` after the move.")
+    if args.after_move and not mover.dir_renames and not planned:
+        print(f"\nNothing in Claude Code's state names {src}: check the old path, as it was written then.")
 
     for warning in mover.warnings:
         print(f"\nwarning: {warning}")
@@ -331,11 +362,12 @@ def main() -> int:
         backup(path, backup_root)
 
     # 1. The directory itself. Nothing has changed yet if this fails.
-    try:
-        shutil.move(str(src), str(dest))
-    except OSError as exc:
-        print(f"\nfailed: could not move the directory: {exc}")
-        return 1
+    if not args.after_move:
+        try:
+            shutil.move(str(src), str(dest))
+        except OSError as exc:
+            print(f"\nfailed: could not move the directory: {exc}")
+            return 1
 
     try:
         # 2. Project state dirs, then their contents.
@@ -374,7 +406,8 @@ def main() -> int:
         print(f"\nfailed mid-way: {exc}\nThe directory is at {dest}. Backups: {backup_root}")
         return 2
 
-    print(f"\nDone. Moved the directory, {len(mover.dir_renames)} state dir(s), "
+    print(f"\nDone. {'Repointed' if args.after_move else 'Moved the directory,'} "
+          f"{len(mover.dir_renames)} state dir(s), "
           f"rewrote {rewritten_files} transcript/memory file(s) and {len(planned)} global file(s).")
     print(f"Backups: {backup_root}")
     for warning in mover.warnings[planned_warnings:]:
