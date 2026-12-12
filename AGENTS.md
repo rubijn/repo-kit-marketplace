@@ -30,8 +30,24 @@ its `references/`.
 is to read a repository's own decision records is listed in `RECORD_READERS` there: it may name
 the folder and show fictional numbered examples.
 
-This repository does not follow the `conventions` layout in full yet: it has no `docs/adr/` and
-no `.ai/`. Add them with the first decision record, not before.
+## Where things are
+
+| Path | Role |
+| --- | --- |
+| `plugins/` | One folder per plugin, each with its skills |
+| `shared/` | Files copied into the skills by `tools/sync-shared.py` |
+| `tools/` | The house checks, the sync script and the tests of the shared scripts |
+| `docs/adr/` | Architecture decision records: `NNNN-slug.md`, each with a `Tasks` checklist. An unticked task is not built. |
+| `.ai/` | Working material of agents, versioned: see [`.ai/README.md`](.ai/README.md). In use: `prompts/`. |
+
+## Decided and built
+
+The ADRs are the reference; this table summarises them. Where it disagrees with an ADR, the ADR
+wins and this table needs fixing.
+
+| Topic | ADR | Built now? |
+| --- | --- | --- |
+| Cross-repository work lives in the hub of its system | 0001 | No: proposed on 2026-12-12, not accepted; no skill implements it |
 
 ## Commands
 
