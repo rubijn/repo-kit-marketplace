@@ -68,6 +68,7 @@ is off, or uses a neutral default:
 | `MARKETPLACE_VENDOR_PLUGIN` | `validate`, `vendor` | no vendored plugin: the vendored checks and `vendor.py` are off |
 | `MARKETPLACE_VENDOR_DIRECTIVE_HEADING`, `MARKETPLACE_VENDOR_DIRECTIVE_PREAMBLE` | `validate`, `vendor` | `## Local directive` and a neutral preamble |
 | `MARKETPLACE_LEAK_PATTERNS` | `validate` | no leak gate; when set, the file of private patterns (gitignored) is read too if present |
+| `MARKETPLACE_LEAK_RECORDS_ALLOWED` | `validate` | with the leak gate on, no check on decision records; when set, a file outside these path prefixes that names one is a leak (amended 2026-12-13: read by the tool since it was built, missing from this table) |
 
 The final list is fixed when the tools are written; a new key is added to this table and to
 `references/marketplace-rules.md` in the same change.
