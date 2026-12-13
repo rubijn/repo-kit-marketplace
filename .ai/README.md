@@ -7,3 +7,4 @@ Entry point: [`AGENTS.md`](../AGENTS.md).
 | Folder | Holds |
 | --- | --- |
 | `prompts/` | Prompts that produced work, kept as history. |
+| `explain/` | Pages written by the `explain` skills, one folder per topic. Disposable and git-ignored, except a `.md` file. |

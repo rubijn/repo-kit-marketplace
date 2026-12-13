@@ -7,6 +7,8 @@
     "plugins/session/skills/whereami/",
     "plugins/session/README.md",
     "plugins/conventions/",
+    "plugins/explain/skills/explain-adr/",
+    "plugins/explain/README.md",
     "shared/scripts/check_layout.py",
     "shared/scripts/check_marketplace.py",
     "shared/references/marketplace-rules.md",

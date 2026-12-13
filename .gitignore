@@ -8,3 +8,8 @@ __pycache__/
 .cache/
 # local list of strings that must never be published (see tools/validate.py)
 .leak-patterns
+# pages written by the explain skills: disposable, and their check reports hold absolute paths.
+# The files are ignored, not the folder, so a .md under it stays tracked (rule AI-07).
+.ai/explain/**
+!.ai/explain/**/
+!.ai/explain/**/*.md
