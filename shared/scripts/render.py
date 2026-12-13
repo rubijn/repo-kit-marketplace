@@ -4,11 +4,13 @@
 # ///
 """Headless check of a self-contained HTML file: screenshots, console errors, interactions.
 
-Shared by explain-diagram and explain-webpage. Opens FILE in headless Chromium for each
-view, scrolls it one viewport at a time and saves a screenshot per slice, collects
+Shared by explain-diagram, explain-webpage and explain-adr. Opens FILE in headless Chromium
+for each view, scrolls it one viewport at a time and saves a screenshot per slice, collects
 console errors, page errors and failed requests, flags Mermaid syntax errors, horizontal
-overflow and overlapping SVG labels. With --exercise, it also drives every visible control
-once (click, range min/max, select last option) and checks the screen changed.
+overflow and overlapping SVG labels (a label under `visibility: hidden` is not counted). With
+--exercise, it also drives every control visible when the page opens, once (click, range
+min/max, select last option), and checks the screen changed; a control that an earlier one hid
+is skipped.
 
     uv run render.py FILE.html --out-dir DIR [--views desktop-light,mobile-dark] [--exercise]
 
@@ -47,7 +49,8 @@ LAYOUT_PROBE = """() => {
     const box = svg.getBoundingClientRect();
     const labels = [...svg.querySelectorAll('text, foreignObject')]
       .map(el => ({el, r: el.getBoundingClientRect(), t: (el.textContent || '').trim()}))
-      .filter(x => x.t && x.r.width > 0 && x.r.height > 0);
+      .filter(x => x.t && x.r.width > 0 && x.r.height > 0 &&
+                   getComputedStyle(x.el).visibility !== 'hidden');
     for (const x of labels) {
       if (x.r.left < box.left - 2 || x.r.right > box.right + 2 ||
           x.r.top < box.top - 2 || x.r.bottom > box.bottom + 2) out.textOutside.push(x.t.slice(0, 40));
@@ -151,6 +154,11 @@ def exercise(page, out_dir: pathlib.Path, errors: list[str]) -> list[dict]:
         steps = actions_for(handle)
         if not steps:
             results.append({"control": name, "action": "skipped (free-text input)", "changed": None})
+            continue
+        if not handle.is_visible():
+            # an earlier control hid it (a before/after switch, a closed panel): not a failure
+            results.append({"control": name, "action": "skipped (hidden by an earlier control)",
+                            "changed": None})
             continue
         for label, kind in steps:
             n += 1
