@@ -32,7 +32,7 @@ import sys
 import time
 from pathlib import Path
 
-from context_picker import find_root, git_toplevel, load_entries, project_entry
+from context_picker import ContextError, find_root, git_toplevel, load_entries, project_entry
 
 START_TIMEOUT = 10.0  # seconds to wait for a freshly started session server
 
@@ -106,7 +106,11 @@ def main() -> int:
 
     root = args.root.resolve() if args.root else find_root(Path.cwd())
     if root is not None and (root / "context.json").is_file():
-        entries = load_entries(root)
+        try:
+            entries = load_entries(root)
+        except ContextError as error:
+            print(error, file=sys.stderr)
+            return 1
     elif args.root:
         print(f"No context.json in {root}.", file=sys.stderr)
         return 1

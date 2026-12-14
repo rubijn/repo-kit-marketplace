@@ -22,8 +22,8 @@ Usage
   open-editor -A, --all        open the project and every linked repo in one window
   open-editor -A -a            add them to the open window instead (zed -a, subl -a)
 
-`--all` opens the checkouts of context.json, not their worktrees; entries whose
-checkout is missing are skipped with a warning.
+`--all` opens the checkouts of context.json merged with context.local.json, not their
+worktrees; entries whose checkout is missing are skipped with a warning.
 
 `--worktrees` uses a preset per editor (Zed, Sublime, VS Code, Cursor...) or the
 `worktrees` key of the config file: see `editor_worktrees.py`.
@@ -38,7 +38,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from context_picker import find_root, git, load_entries, run
+from context_picker import ContextError, find_root, git, load_entries, run
 from editor_worktrees import command as worktrees_command, list_worktrees, validate_config
 
 from linked_config import CONFIG, read_config
@@ -112,7 +112,7 @@ def linked_folders(root: Path) -> list[dict]:
 
 
 def open_all(args: argparse.Namespace) -> int:
-    """--all: every checkout of context.json in one window, worktrees left out."""
+    """--all: every checkout of context.json and context.local.json in one window, no worktrees."""
     if args.target or args.worktrees:
         sys.exit("-A/--all takes no entry and does not go with -w/--worktrees.")
     root = args.root.resolve() if args.root else find_root(Path.cwd())
@@ -121,7 +121,11 @@ def open_all(args: argparse.Namespace) -> int:
               file=sys.stderr)
         subprocess.run([*editor_command(args), "."], check=True)
         return 0
-    folders = linked_folders(root)
+    try:
+        folders = linked_folders(root)
+    except ContextError as error:
+        print(error, file=sys.stderr)
+        return 1
     if args.list:
         for folder in folders:
             print(f"  {folder['path']}  ({folder['branch']})")

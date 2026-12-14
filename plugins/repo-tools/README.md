@@ -23,18 +23,22 @@ write, deletion, push or request is shown first.
 
 ## linked-repos
 
-### The three files
+### The four files
 
-- `context.json`: committed. One entry per linked repository: `local` (always `${KEY_PATH}`),
-  `url`, `branch`, `readonly` (default `true`: an agent must not write there).
-- `.env`: git-ignored. The real local paths.
-- `.env.example`: committed. Every variable, never a machine-specific path.
+- `context.json`: committed. One entry per linked repository the team needs: `local` (always
+  `${KEY_PATH}`), `url`, `branch`, `readonly` (default `true`: an agent must not write there).
+- `context.local.json`: git-ignored, optional. Your own links, same schema, merged over
+  `context.json` key by key: it adds entries, or overrides fields of a committed one
+  (`readonly: false` for you only). It cannot remove a committed entry.
+- `.env`: git-ignored. The real local paths, of both files.
+- `.env.example`: committed. Every variable of `context.json`, never a machine-specific path.
 
 The full contract is in [`skills/linked-repos/references/schema.md`](skills/linked-repos/references/schema.md).
 
 ### The terminal commands
 
-All of them find the nearest `context.json` upwards and list the project itself first.
+All of them find the nearest `context.json` upwards, merge the `context.local.json` beside it,
+and list the project itself first.
 
 | Command | Does |
 | --- | --- |
