@@ -1,7 +1,8 @@
 """Shared core of the linked-repos launchers (open-editor, open-dir, open-repo).
 
 Finds the project's `context.json` (nearest one, from the current directory upwards),
-resolves each entry's `local` the way the `linked-repos` skill does — `${VAR}` from
+merges it with the git-ignored `context.local.json` beside it, key by key (see
+`merged_dependencies`), resolves each entry's `local` the way the `linked-repos` skill does — `${VAR}` from
 the root `.env`, process environment as fallback, relative paths taken from the project
 root — and offers a curses picker over the entries. The project itself is listed first,
 as "(this project)".
@@ -21,6 +22,12 @@ from collections.abc import Callable
 from pathlib import Path
 
 PLACEHOLDER = re.compile(r"^\$\{(\w+)\}$")
+COMMITTED = "context.json"
+LOCAL = "context.local.json"
+
+
+class ContextError(Exception):
+    """context.json or context.local.json cannot be used; the message names the file and the key."""
 
 Target = Callable[[dict], tuple[str | None, str | None]]
 
@@ -75,26 +82,69 @@ def git_toplevel(path: Path) -> Path:
 def project_entry(root: Path) -> dict:
     """The entry for the project itself, listed first."""
     return {"key": ".", "name": "(this project)", "path": root, "error": None,
-            "url": None, "branch": None, "readonly": False}
+            "url": None, "branch": None, "readonly": False, "source": None}
+
+
+def _read_dependencies(path: Path) -> dict:
+    """The `dependencies` object of one file, or ContextError naming the file."""
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError) as error:
+        raise ContextError(f"{path}: cannot be read as JSON ({error})") from error
+    dependencies = data.get("dependencies", {}) if isinstance(data, dict) else None
+    if not isinstance(dependencies, dict):
+        raise ContextError(f"{path}: 'dependencies' must be an object")
+    for key, entry in dependencies.items():
+        if not isinstance(entry, dict):
+            raise ContextError(f"{path}: entry '{key}' must be an object")
+    return dependencies
+
+
+def merged_dependencies(root: Path) -> dict[str, dict]:
+    """The entries in force: context.json merged with context.local.json, key by key.
+
+    Returns {key: {"entry": fields, "source": file name, "shadowed": bool}}, committed keys
+    first in their order, then the keys only in the local file, in its order. A key in both
+    takes every field the local entry sets and keeps the others; its source is the local file
+    and `shadowed` is true. The local file is optional and cannot remove a committed entry.
+    Raises ContextError on a file that does not parse, or a local entry that has no `local`
+    and is not committed.
+    """
+    committed = _read_dependencies(root / COMMITTED)
+    merged = {key: {"entry": dict(entry), "source": COMMITTED, "shadowed": False}
+              for key, entry in committed.items()}
+    local_path = root / LOCAL
+    if not local_path.is_file():
+        return merged
+    for key, entry in _read_dependencies(local_path).items():
+        if key in merged:
+            merged[key] = {"entry": {**merged[key]["entry"], **entry}, "source": LOCAL,
+                           "shadowed": True}
+        elif "local" not in entry:
+            raise ContextError(f"{local_path}: entry '{key}' has no 'local' and is not in {COMMITTED}")
+        else:
+            merged[key] = {"entry": dict(entry), "source": LOCAL, "shadowed": False}
+    return merged
 
 
 def load_entries(root: Path) -> list[dict]:
-    """The project itself, then every context.json dependency.
+    """The project itself, then every entry of context.json merged with context.local.json.
 
     Each entry: key, name, path (existing directory or None), error (why path is None),
-    url, branch, readonly — the last three as declared in context.json.
+    url, branch, readonly (as declared after the merge) and source (the file the entry, or
+    its override, comes from). Raises ContextError as `merged_dependencies` does.
     """
-    data = json.loads((root / "context.json").read_text())
     env = load_env(root / ".env")
 
     entries = [project_entry(root)]
-    for key, repo in data.get("dependencies", {}).items():
+    for key, item in merged_dependencies(root).items():
+        repo = item["entry"]
         path, error = resolve_local(repo.get("local", ""), env, root)
         if path is not None and not path.is_dir():
             path, error = None, f"missing directory ({path})"
         entries.append({"key": key, "name": repo.get("name", key), "path": path, "error": error,
                         "url": repo.get("url"), "branch": repo.get("branch"),
-                        "readonly": repo.get("readonly", True)})
+                        "readonly": repo.get("readonly", True), "source": item["source"]})
     return entries
 
 
@@ -153,7 +203,11 @@ def run(prog: str, description: str, target: Target, opener: Callable[[str, argp
 
     root = args.root.resolve() if args.root else find_root(Path.cwd())
     if root is not None and (root / "context.json").is_file():
-        entries = load_entries(root)
+        try:
+            entries = load_entries(root)
+        except ContextError as error:
+            print(error, file=sys.stderr)
+            return 1
         source = root / "context.json"
     elif standalone and not args.root:
         root = standalone(Path.cwd())
@@ -210,3 +264,30 @@ def run(prog: str, description: str, target: Target, opener: Callable[[str, argp
     print(f"Opening {choice['name']}: {value}")
     opener(value, args)
     return 0
+
+
+def main() -> int:
+    """`context_picker.py [--root DIR]`: print each key in force, the file it comes from, and
+    whether a local entry overrides a committed one. Used by the skill's `update`."""
+    parser = argparse.ArgumentParser(prog="context_picker",
+                                     description="List the linked entries in force and their source file.")
+    parser.add_argument("--root", type=Path, help="project root holding context.json (default: search upwards)")
+    args = parser.parse_args()
+    root = args.root.resolve() if args.root else find_root(Path.cwd())
+    if root is None or not (root / COMMITTED).is_file():
+        print("No context.json here or in any parent directory.", file=sys.stderr)
+        return 1
+    try:
+        merged = merged_dependencies(root)
+    except ContextError as error:
+        print(error, file=sys.stderr)
+        return 1
+    width = max((len(key) for key in merged), default=0)
+    for key, item in merged.items():
+        note = f"  (overrides {COMMITTED})" if item["shadowed"] else ""
+        print(f"{key:<{width}}  {item['source']}{note}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

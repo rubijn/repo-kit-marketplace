@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0
+
+- `linked-repos` reads a git-ignored `context.local.json` beside `context.json`: one person's
+  links, merged by key (a local-only key is added, a key in both takes the local fields and
+  keeps the others; nothing can be removed). Every `open-*` command and `open-editor --all`
+  read the merge, and stop with an error naming the file and the key on a file that does not
+  parse or a local entry without `local`. `context_picker.py` prints each key in force and its
+  source.
+- `init` adds `context.local.json` to `.gitignore` and asks, for each new entry, "shared or
+  only for you?"; a personal entry's variable goes to `.env` only. `update` reports the source
+  of each key, a local key that overrides a committed one, and a missing ignore line.
+- The generated agent section lists the committed entries only, plus one line on the local
+  file.
+
 ## 0.6.0
 
 - `claude-move --after-move`: for a directory that was already moved by hand. It leaves the

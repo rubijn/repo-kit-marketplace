@@ -53,7 +53,7 @@ wins and this table needs fixing.
 | Cross-repository work lives in the hub of its system | 0001 | No: proposed on 2026-12-12, not accepted; no skill implements it |
 | `marketplace-init` ships `validate.py`, `bump.py`, `pack.py`, `vendor.py`; `marketplace-lint` reports a stale or modified copy | 0002 | Yes (12/12, 2026-12-12): the four generic tools in `shared/tools/` with `releases.json`, shipped by `marketplace-init` (`--update-tools`) and checked by `marketplace-lint` (TLS-01); `validate.py` and `bump.py` used by this repository, and every other marketplace moved to them |
 | `explain-adr`, a fourth skill of the `explain` plugin, turns one decision record into an interactive page | 0003 | Yes (8/8, 2026-12-13): `plugins/explain/skills/explain-adr/`, in `explain` 0.2.0; shown on ADR 0002 and on a record without status or tasks |
-| `linked-repos` reads a git-ignored `context.local.json` over `context.json`, merged by key; paths stay in `.env` | 0004 | No: proposed on 2026-12-14, not accepted; nothing is built |
+| `linked-repos` reads a git-ignored `context.local.json` over `context.json`, merged by key; paths stay in `.env` | 0004 | Yes (9/9, 2026-12-14): merge in `scripts/context_picker.py`, read by every `open-*` command and `open-editor --all`; `init`, `update` and the agent section in `SKILL.md` and its references; `repo-tools` 0.7.0 |
 
 ## Commands
 

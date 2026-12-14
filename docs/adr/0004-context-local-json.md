@@ -1,6 +1,6 @@
 # ADR 0004 — `linked-repos` reads `context.local.json` over `context.json`
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-12-14
 - **Depends on:** —
 
@@ -122,17 +122,17 @@ and by `open-editor --all`. The project root is still the nearest directory that
 
 ## Tasks
 
-- [ ] Accept, amend or reject this ADR.
-- [ ] `scripts/context_picker.py`: the merge function (§ 2), used by `load_entries`; errors
+- [x] Accept, amend or reject this ADR.
+- [x] `scripts/context_picker.py`: the merge function (§ 2), used by `load_entries`; errors
       that name the file and the key.
-- [ ] `scripts/open-editor.py --all` reads the merge.
-- [ ] Tests of the merge in `scripts/tests/` (only committed, only local, both with a field
+- [x] `scripts/open-editor.py --all` reads the merge.
+- [x] Tests of the merge in `scripts/tests/` (only committed, only local, both with a field
       override, unparsable local file, local entry without `local`, root with only a local
       file).
-- [ ] `SKILL.md`: `init` adds `context.local.json` to `.gitignore` and asks "shared or only for
+- [x] `SKILL.md`: `init` adds `context.local.json` to `.gitignore` and asks "shared or only for
       you?"; `update` reports the source of each key, a shadowed key and a missing ignore line;
       `install` reads the merge.
-- [ ] `references/schema.md`: the `context.local.json` section and the `.gitignore` block.
-- [ ] `references/agent-section.md`: committed entries only, plus the line on the local file.
-- [ ] `repo-tools`: version (minor), README, CHANGELOG.
-- [ ] `AGENTS.md`: the "Decided and built" line.
+- [x] `references/schema.md`: the `context.local.json` section and the `.gitignore` block.
+- [x] `references/agent-section.md`: committed entries only, plus the line on the local file.
+- [x] `repo-tools`: version (minor), README, CHANGELOG.
+- [x] `AGENTS.md`: the "Decided and built" line.

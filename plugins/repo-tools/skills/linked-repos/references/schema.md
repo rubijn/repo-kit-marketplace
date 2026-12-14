@@ -1,4 +1,4 @@
-# `context.json`, `.env`, `.env.example`
+# `context.json`, `context.local.json`, `.env`, `.env.example`
 
 ## `context.json`
 
@@ -29,6 +29,47 @@ uses.
 | `name` | no | Defaults to the key. Write it anyway, equal to the key, unless the user gives another. |
 
 Keep keys in the order they were added. Add fields in the order above.
+
+## `context.local.json`
+
+Beside `context.json`, at the project root. Git-ignored, optional: one person's links, which
+the rest of the team does not need or cannot clone (a notes vault, their own tooling, a
+repository in a restricted group). Same schema as `context.json`: one object `dependencies`,
+one entry per key, the same fields.
+
+```json
+{
+  "dependencies": {
+    "notes": {
+      "name": "notes",
+      "local": "${NOTES_PATH}",
+      "readonly": false
+    },
+    "network-account": {
+      "branch": "staging"
+    }
+  }
+}
+```
+
+**Merge by key.** The entries in force are `context.json` merged with `context.local.json`:
+
+| Key is in | Entry in force |
+| --- | --- |
+| `context.json` only | the committed entry, unchanged |
+| `context.local.json` only | the local entry, after the committed ones, in the local file's order; it must have `local` |
+| both | the committed entry with every field the local entry sets replaced (`readonly: false` for one person, another `branch`) |
+
+- A local file cannot remove a committed entry. An unwanted shared entry is left unresolved in
+  `.env`.
+- A local file that does not parse, or a local-only entry without `local`, is an error naming
+  the file and the key: the scripts stop, they do not skip it.
+- The project root is still the nearest directory holding a `context.json`; a
+  `context.local.json` alone is not a project.
+- A local entry's `local` is `${VAR}` from `.env`, like a committed one. Its variable goes to
+  `.env` only, never to `.env.example`. There is no `.env.local`.
+- `python3 -I scripts/context_picker.py [--root DIR]` prints each key in force, its source file
+  and `(overrides context.json)` for a local key that shadows a committed one.
 
 ## Variable name
 
@@ -64,7 +105,7 @@ belong to someone else: leave them alone and do not echo their values.
 
 ## `.env.example`
 
-Committed. Lists every variable in `context.json`, one line each, under a two-line header when
+Committed. Lists every variable of `context.json` (never one of `context.local.json`), one line each, under a two-line header when
 the file is new:
 
 ```bash
@@ -96,10 +137,13 @@ If neither matches, skip the undeclared-directory check and say so.
 Append missing lines at the end, under a comment, never inside another block:
 
 ```gitignore
-# Linked repositories (context.json) — local paths and clones, never committed.
+# Linked repositories (context.json) — local paths, personal links and clones, never committed.
 .env
+context.local.json
 .ai/resources/repositories/*
 ```
+
+A project set up before `context.local.json` existed lacks its line: `update` proposes it.
 
 Treat a line as present when an equivalent pattern exists (`.env`, `/.env`).
 

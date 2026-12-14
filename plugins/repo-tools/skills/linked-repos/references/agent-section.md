@@ -13,7 +13,8 @@
 
 ## Template
 
-Fill `<entries>` with one item per key, in `context.json` order: `` `<key>` `` (plus
+Fill `<entries>` with one item per key of `context.json` only (never a key of
+`context.local.json`: the section is committed), in `context.json` order: `` `<key>` `` (plus
 `` (`<name>`) `` when `name` differs), then a space and `— readonly` or `— writable`. Drop the line entirely
 if `context.json` declares nothing. The result stays under 20 lines.
 
@@ -22,6 +23,8 @@ if `context.json` declares nothing. The result stays under 20 lines.
 ## Linked repositories (`context.json`)
 
 Declared: <entries>.
+
+A git-ignored `context.local.json` may add personal entries; read it if present.
 
 When the user names one of these projects (by key or `name`):
 
@@ -33,7 +36,7 @@ When the user names one of these projects (by key or `name`):
    unless asked.
 4. Do not follow that repo's own `context.json` unless asked.
 
-Do not edit `context.json` or `.env` by hand — run the `linked-repos` skill (`update`).
+Do not edit `context.json`, `context.local.json` or `.env` by hand — run the `linked-repos` skill (`update`).
 <!-- linked-repos:end -->
 ```
 
