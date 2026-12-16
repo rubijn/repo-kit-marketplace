@@ -6,6 +6,9 @@
   once per repository in a batch. Its description limits this to a user request or a procedure
   the user started. `fix` still needs the user's approval of its plan: where the user cannot be
   asked, it returns the plan and changes no file.
+- `vendor.py` 1.1.0: `slash_only: false` removes a `disable-model-invocation` set upstream, so a
+  marketplace can let an agent start a vendored skill whose author made it slash-only. `true`,
+  the default, is unchanged.
 
 ## 0.3.1
 

@@ -177,6 +177,17 @@ class SyncTest(unittest.TestCase):
         report = validate.run(self.root, use_git=False)
         self.assertEqual([f.code for f in report.errors], [])
 
+    def test_slash_only_false_removes_the_upstream_flag(self) -> None:
+        entry = {"url": "https://git.example.com/x.git", "path": "skills/hello", "slash_only": False}
+        text = ("---\nname: hello\ndescription: Say hello.\ndisable-model-invocation: true\n"
+                "allowed-tools: Read\n---\n\nBody.\n")
+        out, notes = vendor.normalize(text, "hello", entry, "a" * 40, "skill", [])
+        self.assertNotIn("disable-model-invocation", out)
+        self.assertIn("allowed-tools: Read\n", out)
+        self.assertTrue(any("removed upstream" in note for note in notes))
+        kept, _ = vendor.normalize(text, "hello", {**entry, "slash_only": True}, "a" * 40, "skill", [])
+        self.assertIn("disable-model-invocation: true", kept)
+
     def test_unbumped_content_change_is_refused(self) -> None:
         code, out, _ = self.add_and_sync()
         self.assertEqual(code, 1)
