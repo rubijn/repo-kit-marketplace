@@ -32,7 +32,8 @@ imposes no language: English and French headings are both accepted.
 | `/conventions:repo-layout fix [path]` | migrates an existing repository: a plan in groups that you approve one by one, applied with `git mv` on a branch, references rewritten, then checked again. It never pushes, never commits, never deletes a file |
 | `/conventions:repo-layout init [path]` | sets the layout up in a repository that has no `AGENTS.md`, filled from what the repository really holds |
 
-The skill is slash-only. `check_layout.py` and `migrate.py` are standard-library Python; the
+An agent can also start it, for example once per repository in a batch you launched; `fix` still
+waits for your approval of its plan. `check_layout.py` and `migrate.py` are standard-library Python; the
 first one also runs alone, for example in CI:
 
 ```bash
