@@ -18,7 +18,8 @@ shipping a change, and for moving a project on disk.
 | `/repo-tools:commit-mr` | commits, pushes the branch and opens a GitLab merge request or a GitHub pull request, after one confirmation |
 | `/repo-tools:claude-move {source} {dest}` | moves a project directory and repoints Claude Code's local state at the new path, after a dry run and your confirmation |
 
-`commit` can start on its own when you ask for a commit; the four others are slash-only. Every
+`commit` and `commit-mr` can start on their own when you ask for a commit or a merge request;
+`commit-mr` still shows everything and waits for your confirmation. The others are slash-only. Every
 write, deletion, push or request is shown first.
 
 ## linked-repos

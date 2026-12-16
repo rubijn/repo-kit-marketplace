@@ -66,7 +66,7 @@ from validate import (  # noqa: E402  — same directory, stdlib-only like this 
     validate_vendored,
 )
 
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "1.1.0"
 
 SOURCES_REL = "tools/vendor/sources.json"
 
@@ -208,6 +208,11 @@ class Frontmatter:
             return
         match = FRONTMATTER_KEY_RE.match(self.head[index])
         self.head[index] = f"{new}: {match.group(2)}" if match else self.head[index]
+
+    def remove(self, key: str) -> None:
+        index = self._index(key)
+        if index is not None:
+            del self.head[index : self._span(index)]
 
     def quote(self, key: str) -> bool:
         """Single-quote an unquoted scalar. Returns True when it changed something."""
@@ -375,9 +380,14 @@ def normalize(
         # The one rewrite that changes behaviour, so it is per-entry and explicit.
         # A vendored skill's description competes with our own for model invocation;
         # curated external tools stay predictable when they are slash-only.
-        if entry.get("slash_only", True) and frontmatter.get("disable-model-invocation") != "true":
-            frontmatter.set_scalar("disable-model-invocation", "true")
-            notes.append("set 'disable-model-invocation: true' (slash_only)")
+        # `slash_only: false` states the opposite choice, so it also wins over upstream's own flag.
+        if entry.get("slash_only", True):
+            if frontmatter.get("disable-model-invocation") != "true":
+                frontmatter.set_scalar("disable-model-invocation", "true")
+                notes.append("set 'disable-model-invocation: true' (slash_only)")
+        elif frontmatter.has("disable-model-invocation"):
+            frontmatter.remove("disable-model-invocation")
+            notes.append("removed upstream 'disable-model-invocation' (slash_only is false)")
 
     frontmatter.nested_set("metadata", "vendored-from", yaml_literal(entry["url"]))
     frontmatter.nested_set("metadata", "vendored-path", yaml_literal(entry["path"]))

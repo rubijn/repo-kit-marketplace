@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+
+- `commit-mr` can be started by an agent (`disable-model-invocation` removed), for example once
+  per repository in a batch. The confirmation before any commit, push or request stays: where
+  the user cannot be asked, the skill returns what it would do and changes nothing; a caller may
+  put several repositories to the user in one confirmation.
+
 ## 0.7.0
 
 - `linked-repos` reads a git-ignored `context.local.json` beside `context.json`: one person's

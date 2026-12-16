@@ -15,7 +15,7 @@
       "name": "repo-tools",
       "displayName": "Repo tools",
       "description": "Link a project to the other repositories it works with, clean up merged worktrees and branches, ship a change from commit to merge or pull request, and move a project without losing its Claude Code state.",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"
@@ -86,7 +86,7 @@
       "name": "conventions",
       "displayName": "Conventions",
       "description": "A repository layout made for AI agents and a set of rules for plugin marketplaces, with skills that check a repository or a marketplace against them, migrate it, or set it up: AGENTS.md as the entry point, decision records with a task checklist, versioned agent material in .ai/, one configuration convention.",
-      "version": "0.3.1",
+      "version": "0.4.0",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"
