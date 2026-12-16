@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+
+- `commit-mr` can remember the confirmation, for one repository or for all: its question offers
+  it, `commit_consent.py revoke` undoes it. It still asks for what looks like a secret, a public
+  repository, a repository declared `readonly`, and a file it cannot link to the change. The
+  choice is read from the user's own file only, so a repository cannot grant it.
+
 ## 0.8.0
 
 - `commit-mr` can be started by an agent (`disable-model-invocation` removed), for example once

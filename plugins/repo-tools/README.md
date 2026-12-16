@@ -19,7 +19,7 @@ shipping a change, and for moving a project on disk.
 | `/repo-tools:claude-move {source} {dest}` | moves a project directory and repoints Claude Code's local state at the new path, after a dry run and your confirmation |
 
 `commit` and `commit-mr` can start on their own when you ask for a commit or a merge request;
-`commit-mr` still shows everything and waits for your confirmation. The others are slash-only. Every
+`commit-mr` still shows everything and waits for your confirmation, unless you told it to stop asking. The others are slash-only. Every
 write, deletion, push or request is shown first.
 
 ## linked-repos
@@ -92,6 +92,19 @@ creates branches with `--no-track` and pushes with an explicit refspec
 branch that tracks `origin/main` pushes to `main`. It never amends, never force pushes, never
 skips hooks. The request is opened with `glab` or `gh` only, when the CLI is logged in and no
 request is open for the branch; otherwise it prints the URL the push returned.
+
+The confirmation of `commit-mr` offers to stop asking, in this repository or in all of them. The
+choice is kept in `~/.config/ai/repo-kit/repo-tools/commit-mr/config.json`. It still asks, whatever
+you chose, for a file or an unpushed commit that looks like a secret, a public repository (or one
+whose visibility it cannot read), a repository declared `readonly` in `context.json`, and a file it
+cannot link to the change. From a terminal, inside the repository:
+
+```bash
+python3 -I skills/commit-mr/scripts/commit_consent.py show
+python3 -I skills/commit-mr/scripts/commit_consent.py revoke --scope repo   # or: all
+```
+
+Claude Code's own permissions still apply to each command.
 
 The message rules are in `skills/commit/references/commit-message.md`. A repository's own
 instructions win over them.
