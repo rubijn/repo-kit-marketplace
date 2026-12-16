@@ -28,6 +28,13 @@ the same user files, under these names.
 | `LINKED_REPOS_EDITOR` | `repo-kit/repo-tools/linked-repos/config.json` | the command `open-editor` runs: a string split like a shell would (`"zed -n"`) or a list (`["zed", "-n"]`); default `cursor` |
 | `LINKED_REPOS_WORKTREES` | same | `{"new": [...], "add": [...]}`: how an editor with no preset opens several folders |
 | `LINKED_REPOS_FORGES` | same | `{"git.example.com": "github"}`: host to `github` or `gitlab`, for `open-repo` |
+| `COMMIT_MR_SKIP_CONFIRM` | `repo-kit/repo-tools/commit-mr/config.json`, this file only | `true`: `commit-mr` no longer asks before it commits, pushes and opens the request, in every repository; default `false` |
+| `COMMIT_MR_SKIP_REPOS` | same | `["git.example.com/group/project"]`: the same, for these repositories only |
+| `COMMIT_MR_ASK_REPOS` | same | repositories that still ask when every repository is allowed |
+
+The three `COMMIT_MR_` keys are a consent, not a preference: they are written by
+`commit_consent.py` on the user's own answer, and read from that one file, never from the
+environment or a shipped default, which a repository could set.
 
 Read and write them with the resolver, never by hand-parsing a file:
 

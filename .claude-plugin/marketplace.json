@@ -15,7 +15,7 @@
       "name": "repo-tools",
       "displayName": "Repo tools",
       "description": "Link a project to the other repositories it works with, clean up merged worktrees and branches, ship a change from commit to merge or pull request, and move a project without losing its Claude Code state.",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "author": {
         "name": "rubijn",
         "url": "https://github.com/rubijn"
