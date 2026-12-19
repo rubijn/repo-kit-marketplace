@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0
+
+- New skill `herdr-add`: adds one herdr workspace for a repository or a folder, the agent on
+  top (Claude Code by default) and a shell below, both at its root, in the current session or a
+  named one. A name is resolved through the project's `context.json`, the `context.json` of the
+  folders in `HERDR_ADD_CONTEXT_ROOTS`, then a search under `HERDR_ADD_SEARCH_ROOTS`. It refuses
+  a label the session already has, and starts a stopped session in the background.
+- `context_picker.py` is now kept once under `shared/scripts/` and copied into `linked-repos`
+  and `herdr-add`. No change of behaviour.
+
 ## 0.9.0
 
 - `commit-mr` can remember the confirmation, for one repository or for all: its question offers

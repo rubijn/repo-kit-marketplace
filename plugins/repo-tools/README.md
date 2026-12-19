@@ -16,9 +16,11 @@ shipping a change, and for moving a project on disk.
 | `/repo-tools:worktree-cleanup install` | puts the same check on `PATH` as `git wt-clean` |
 | `/repo-tools:commit` | writes a Conventional Commits message from the current diff and commits after your approval |
 | `/repo-tools:commit-mr` | commits, pushes the branch and opens a GitLab merge request or a GitHub pull request, after one confirmation |
+| `/repo-tools:herdr-add [session] [label] {path\|name}` | adds one [herdr](https://herdr.dev) workspace for a repository or a folder: the agent on top, a shell below, both at its root |
 | `/repo-tools:claude-move {source} {dest}` | moves a project directory and repoints Claude Code's local state at the new path, after a dry run and your confirmation |
 
-`commit` and `commit-mr` can start on their own when you ask for a commit or a merge request;
+`commit`, `commit-mr` and `herdr-add` can start on their own when you ask for a commit, a merge
+request or a herdr workspace;
 `commit-mr` still shows everything and waits for your confirmation, unless you told it to stop asking. The others are slash-only. Every
 write, deletion, push or request is shown first.
 
@@ -67,6 +69,33 @@ skill-level user file is `~/.config/ai/repo-kit/repo-tools/linked-repos/config.j
 A key can also sit at plugin level (`~/.config/ai/repo-kit/repo-tools/config.json`) or
 marketplace level (`~/.config/ai/repo-kit/config.json`); an environment variable named like a
 key replaces it. No secret is stored there.
+
+## herdr-add
+
+`/repo-tools:herdr-add billing-api` adds to the current herdr session a workspace labelled
+`billing-api`, with Claude Code in the top pane and a shell in the bottom pane, both at the root
+of the checkout. `/repo-tools:herdr-add work notes ~/src/notes` does the same in the session
+`work`, with the label `notes`. With two arguments, the first is a session only if one has that
+name. The focus stays where it is unless you add `--focus`.
+
+A name that is not a path is looked up in the `context.json` of the current project, then in the
+`context.json` of the folders listed in `HERDR_ADD_CONTEXT_ROOTS` (a hub project that lists all
+your checkouts), then as a folder of that name under `HERDR_ADD_SEARCH_ROOTS`. Settings, in
+`~/.config/ai/repo-kit/repo-tools/herdr-add/config.json`:
+
+```json
+{
+  "HERDR_ADD_AGENT": "claude",
+  "HERDR_ADD_RATIO": 0.8,
+  "HERDR_ADD_CONTEXT_ROOTS": ["~/src/hub"],
+  "HERDR_ADD_SEARCH_ROOTS": ["~/src"]
+}
+```
+
+`open-herdr` of `linked-repos` builds a whole session, one workspace per linked checkout;
+`herdr-add` adds one workspace with its agent and shell.
+
+Requirements: `herdr` and Python 3.10 or later, standard library only.
 
 ## worktree-cleanup
 
