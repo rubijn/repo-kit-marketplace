@@ -1,5 +1,5 @@
 ---
-name: explain-adr
+name: adr-explain
 description: Explain one architecture decision record (ADR) as an interactive web page — writes a single self-contained index.html under .ai/explain/adr-{number}-{slug}/ with the steps before, at and after the decision, an animated before/after SVG of the system, one card per file, tool or component the ADR names, the options compared, the stakes and risks, and the progress of its Tasks; then opens it headless, checks the console and drives every control. Use when the user asks to explain, visualise, walk through or "make readable" an ADR or a decision record ("explain ADR 0002", "explique-moi l'ADR 3", "what does this ADR change", "I cannot follow this ADR"), or gives a file of docs/adr/ and asks to understand it. Do not use to write, review, amend or accept an ADR, to list or search ADRs, nor for a topic that is not a decision record.
 argument-hint: <number | path>
 allowed-tools: ["Read", "Grep", "Glob", "Write", "Edit", "Skill(humanizer)", "Bash(uv run:*)", "Bash(git rev-parse:*)"]

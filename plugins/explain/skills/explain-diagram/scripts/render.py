@@ -4,7 +4,7 @@
 # ///
 """Headless check of a self-contained HTML file: screenshots, console errors, interactions.
 
-Shared by explain-diagram, explain-webpage and explain-adr. Opens FILE in headless Chromium
+Shared by explain-diagram, explain-webpage and adr-explain. Opens FILE in headless Chromium
 for each view, scrolls it one viewport at a time and saves a screenshot per slice, collects
 console errors, page errors and failed requests, flags Mermaid syntax errors, horizontal
 overflow and overlapping SVG labels (a label under `visibility: hidden` is not counted). With

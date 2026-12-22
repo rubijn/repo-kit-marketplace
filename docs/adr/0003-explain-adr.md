@@ -123,6 +123,14 @@ fictional numbered examples. `plugins/explain/README.md` is added for the same r
 - The page is a snapshot. A task ticked after the page was built does not show; the page
   carries the date and the commit it was built from.
 
+## Amendments
+
+### 2026-12-22 — The skill is renamed `adr-explain`
+
+The skills about decision records share the `adr-` prefix, with `adr-brief`. Only the name and the
+folder change (`plugins/explain/skills/adr-explain/`), in `explain` 0.3.0. The text of this record
+keeps the former name.
+
 ## Tasks
 
 - [x] Accept, amend or reject this ADR.

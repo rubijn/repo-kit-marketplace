@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- **Renamed:** the `explain-adr` skill is now `adr-explain`, so that the skills about decision
+  records share the `adr-` prefix. Nothing else changes in it. The former command is gone.
+- New skill `adr-brief`: one decision record (ADR) in the terminal, as a one-screen brief (status,
+  the decision in one sentence, before/after table, how it works, risks, what is left to decide).
+  The reader opens a part with its letter, then its exact text. Read-only, writes no file.
+
 ## 0.2.0
 
 - New skill `explain-adr`: one decision record (ADR) as an interactive page with a fixed shape
