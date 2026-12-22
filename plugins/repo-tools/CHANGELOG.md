@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0
+
+- `claude-move` can be started by an agent (`disable-model-invocation` removed), when the user
+  asks for a move in their own words. The confirmation stays: it shows the dry run, then waits
+  for the user's yes, and where the user cannot be asked it returns the plan and moves nothing.
+
 ## 0.10.0
 
 - New skill `herdr-add`: adds one herdr workspace for a repository or a folder, the agent on

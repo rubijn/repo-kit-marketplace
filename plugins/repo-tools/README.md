@@ -156,6 +156,9 @@ is first copied to `~/.claude/backups/claude-move-<timestamp>/`. A path that onl
 prefix with the source (`app2` beside `app`) is left alone. Files inside the project that name
 the old path (`CLAUDE.md`, `.mcp.json`, `.claude/settings*.json`) are listed, not edited.
 
+An agent can start it when you ask for a move in your own words. Either way it shows the dry run
+first and moves nothing before your yes.
+
 It refuses while a Claude session runs inside the source, the current one included: run it from
 a session started elsewhere, or run the script from a terminal:
 
