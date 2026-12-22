@@ -57,8 +57,9 @@ def encode(path: str) -> str:
 
 
 class Mover:
-    def __init__(self, src: Path, dest: Path) -> None:
+    def __init__(self, src: Path, dest: Path, here: Path | None = None) -> None:
         self.src = str(src)
+        self.here = here or src  # where the source's files are now (its destination with --after-move)
         self.dest = str(dest)
         # An absolute path, not followed by more of the same path component.
         self.path_re = re.compile(re.escape(self.src) + r"(?![A-Za-z0-9._\-])")
@@ -66,6 +67,7 @@ class Mover:
         self.enc_re: re.Pattern[str] | None = None
         self.enc_map: dict[str, str] = {}
         self.warnings: list[str] = []
+        self.notes: list[str] = []
 
     def warn(self, message: str) -> None:
         if message not in self.warnings:
@@ -122,13 +124,52 @@ class Mover:
                         paths.add(project)
         return paths
 
+    @staticmethod
+    def dirs_encoded_as(name: str, folder: Path, path: str) -> list[str]:
+        """Paths of `folder`, read as if it were at `path`, and below it, that encode to `name`."""
+        encoded = encode(path)
+        if encoded == name:
+            return [path]
+        if not name.startswith(encoded + "-"):
+            return []
+        try:
+            children = [c for c in folder.iterdir() if c.is_dir() and not c.is_symlink()]
+        except OSError:
+            return []
+        return [p for c in children for p in Mover.dirs_encoded_as(name, c, f"{path}/{c.name}")]
+
+    def owner_on_disk(self, name: str, known_outside: set[str]) -> str | None:
+        """The source path a state dir without a transcript belongs to. The encoding is lossy
+        (`app/web` and `app-web` give the same name), so a folder outside the source that fits
+        too makes it undecidable: warn, and leave the state dir where it is."""
+        encoded = encode(self.src)
+        if name != encoded and not name.startswith(encoded + "-"):
+            return None
+        inside = self.dirs_encoded_as(name, self.here, self.src)
+        outside = name in known_outside
+        try:
+            siblings = [c for c in Path(self.src).parent.iterdir() if c.is_dir() and str(c) != self.src]
+        except OSError:
+            siblings = []
+        outside = outside or any(self.dirs_encoded_as(name, c, str(c)) for c in siblings)
+        if len(inside) == 1 and not outside:
+            return inside[0]
+        if inside:
+            self.warn(f"{name}: no session says which folder it belongs to, and several fit; left in place.")
+        elif not outside:
+            self.warn(f"{name}: may belong to a folder of the source that no longer exists; left in place.")
+        return None
+
     def plan_project_dirs(self) -> None:
         if not PROJECTS.is_dir():
             return
         by_encoding: dict[str, str] = {}
+        known_outside: set[str] = set()
         for path in self.known_paths():
             if self.remap(path) is not None:
                 by_encoding.setdefault(encode(path), path)
+            else:
+                known_outside.add(encode(path))
 
         for project_dir in sorted(p for p in PROJECTS.iterdir() if p.is_dir()):
             cwds = self.launch_cwds(project_dir)
@@ -136,16 +177,28 @@ class Mover:
             if cwds:
                 if not moved:
                     continue
-                if moved != cwds:
+                # A state dir is named after the folder it belongs to; a session can still have
+                # started elsewhere (a resumed one, for example).
+                owners = sorted(c for c in moved if encode(c) == project_dir.name)
+                outside = cwds - moved
+                if outside and (not owners or any(encode(c) == project_dir.name for c in outside)):
                     self.warn(
                         f"{project_dir.name}: holds sessions from inside and outside the source; left in place."
                     )
                     continue
-                old_path = sorted(moved)[0]
+                if outside:
+                    self.notes.append(
+                        f"{project_dir.name}: also holds sessions started in {', '.join(sorted(outside))}; "
+                        "they move along, that path unchanged."
+                    )
+                old_path = owners[0] if owners else sorted(moved)[0]
             elif project_dir.name in by_encoding:
                 old_path = by_encoding[project_dir.name]
             else:
-                continue
+                owner = self.owner_on_disk(project_dir.name, known_outside)
+                if owner is None:
+                    continue
+                old_path = owner
 
             new_name = encode(self.remap(old_path))
             if len(new_name) > MAX_ENCODED:
@@ -182,6 +235,18 @@ def atomic_write(path: Path, text: str) -> None:
     tmp.write_text(text, encoding="utf-8")
     shutil.copymode(path, tmp)
     os.replace(tmp, path)
+
+
+def new_backup_root() -> Path:
+    """One folder per run, also for two runs in the same second."""
+    stamp = CLAUDE_DIR / "backups" / f"claude-move-{time.strftime('%Y%m%d-%H%M%S')}"
+    root, n = stamp, 2
+    while True:
+        try:
+            root.mkdir(parents=True)
+            return root
+        except FileExistsError:
+            root, n = stamp.with_name(f"{stamp.name}-{n}"), n + 1
 
 
 def backup(path: Path, backup_root: Path) -> None:
@@ -297,7 +362,7 @@ def main() -> int:
     else:
         src, dest = resolve_args(args.source, args.dest)
     here = dest if args.after_move else src  # where the project's files are right now
-    mover = Mover(src, dest)
+    mover = Mover(src, dest, here)
     mover.plan_project_dirs()
 
     live = mover.live_sessions()
@@ -312,6 +377,8 @@ def main() -> int:
         print(f"  {old.name}\n    -> {new.name}{'   (merge into existing)' if new.exists() else ''}")
     if not mover.dir_renames:
         print("  none")
+    for note in mover.notes:
+        print(f"  note: {note}")
 
     # Rewrites, planned against the post-rename names.
     planned: list[tuple[Path, str, str]] = []
@@ -357,7 +424,7 @@ def main() -> int:
         return 0
 
     planned_warnings = len(mover.warnings)
-    backup_root = CLAUDE_DIR / "backups" / f"claude-move-{time.strftime('%Y%m%d-%H%M%S')}"
+    backup_root = new_backup_root()
     for path, _, _ in planned:
         backup(path, backup_root)
 

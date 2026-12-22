@@ -166,6 +166,80 @@ class Move(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Nothing in Claude Code's state names", result.stdout)
 
+    def memory_only(self, name: str) -> Path:
+        state = self.claude / "projects" / name
+        (state / "memory").mkdir(parents=True)
+        (state / "memory" / "MEMORY.md").write_text(f"see {self.src}/README.md\n")
+        return state
+
+    def forget_source(self) -> None:
+        """Neither the config nor the history names the source any more."""
+        (self.claude / ".claude.json").write_text(json.dumps({"projects": {}}))
+        (self.claude / "history.jsonl").write_text("")
+
+    def test_memory_without_sessions_moves_although_nothing_names_the_source(self):
+        (self.state / "session.jsonl").unlink()
+        self.state.rmdir()
+        self.forget_source()
+        self.memory_only(encode(self.src))
+        (self.src / "web").mkdir()
+        self.memory_only(encode(self.src / "web"))
+        result = self.run_script(str(self.src), str(self.dest), "--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        for folder in (self.dest, self.dest / "web"):
+            memory = self.claude / "projects" / encode(folder) / "memory" / "MEMORY.md"
+            self.assertEqual(memory.read_text(), f"see {self.dest}/README.md\n")
+        self.assertFalse(self.state.exists())
+
+    def test_memory_without_sessions_moves_after_a_move_by_hand(self):
+        (self.state / "session.jsonl").unlink()
+        self.state.rmdir()
+        self.forget_source()
+        self.memory_only(encode(self.src))
+        self.src.rename(self.dest)
+        result = self.run_script(str(self.src), str(self.dest), "--after-move", "--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue((self.claude / "projects" / encode(self.dest) / "memory").is_dir())
+
+    def test_memory_that_fits_a_sibling_too_is_left_in_place(self):
+        (self.src / "web").mkdir()
+        (self.work / "app-web").mkdir()
+        state = self.memory_only(encode(self.src / "web"))
+        result = self.run_script(str(self.src), str(self.dest), "--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("several fit", result.stdout)
+        self.assertTrue(state.is_dir())
+
+    def test_memory_of_a_sibling_only_is_left_alone_without_a_warning(self):
+        (self.work / "app-web").mkdir()
+        state = self.memory_only(encode(self.work / "app-web"))
+        result = self.run_script(str(self.src), str(self.dest), "--apply")
+        self.assertNotIn("warning", result.stdout)
+        self.assertTrue(state.is_dir())
+
+    def test_a_session_started_elsewhere_moves_with_the_state_it_is_in(self):
+        other = json.dumps({"type": "user", "cwd": str(self.sibling)}, separators=(",", ":")) + "\n"
+        (self.state / "other.jsonl").write_text(other)
+        result = self.run_script(str(self.src), str(self.dest), "--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("also holds sessions started in", result.stdout)
+        new_state = self.claude / "projects" / encode(self.dest)
+        self.assertEqual((new_state / "other.jsonl").read_text(), other)
+        self.assertEqual(json.loads((new_state / "session.jsonl").read_text())["cwd"], str(self.dest))
+        self.assertTrue(self.sibling_state.is_dir())
+
+    def test_the_state_of_another_folder_stays_although_a_session_began_in_the_source(self):
+        (self.sibling_state / "visitor.jsonl").write_text(
+            json.dumps({"type": "user", "cwd": str(self.src)}, separators=(",", ":")) + "\n")
+        result = self.run_script(str(self.src), str(self.dest), "--apply")
+        self.assertIn("left in place", result.stdout)
+        self.assertTrue(self.sibling_state.is_dir())
+
+    def test_two_runs_do_not_share_a_backup_folder(self):
+        self.run_script(str(self.src), str(self.dest), "--apply")
+        self.run_script(str(self.sibling), str(self.work / "moved" / "app2"), "--apply")
+        self.assertEqual(len(list((self.claude / "backups").glob("claude-move-*"))), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
