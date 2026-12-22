@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.11.1
+
+- `claude-move` no longer leaves state behind without a word. A folder that only has auto-memory
+  left, named neither in `~/.claude.json` nor in the history, is now found by its name. When a
+  folder outside the source fits that name too, it stays in place with a warning.
+- `claude-move` moves the sessions of a project although some of them began in another folder:
+  they stay with the project they are stored under, and the plan says so.
+- `claude-move`: two runs in the same second no longer share a backup folder.
+
 ## 0.11.0
 
 - `claude-move` can be started by an agent (`disable-model-invocation` removed), when the user
