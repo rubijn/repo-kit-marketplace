@@ -49,7 +49,7 @@ COPIES: dict[str, tuple[str, ...]] = {
                                      "plugins/repo-tools/skills/commit-mr"),
     "scripts/render.py": ("plugins/explain/skills/explain-diagram",
                           "plugins/explain/skills/explain-webpage",
-                          "plugins/explain/skills/explain-adr"),
+                          "plugins/explain/skills/adr-explain"),
 }
 
 

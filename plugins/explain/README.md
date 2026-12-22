@@ -1,8 +1,9 @@
 # explain
 
 Explain a topic, a repository, source code or one decision record, in the format you ask for.
-Each skill reads the code first, cites its sources as `file:line`, writes one disposable file
-under `.ai/explain/{topic}/` of the current directory, then checks its own output.
+Four skills read the code first, cite their sources as `file:line`, write one disposable file
+under `.ai/explain/{topic}/` of the current directory, then check their own output. The fifth,
+`adr-brief`, answers in the terminal and writes nothing.
 
 ```bash
 /plugin install explain --marketplace rubijn/repo-kit-marketplace
@@ -13,14 +14,16 @@ under `.ai/explain/{topic}/` of the current directory, then checks its own outpu
 | `/explain:explain-text {topic}` | `explanation.md`: controlled, plain language in the style of ASD-STE100, in the language of the request, with a fixed structure (in short, parts, how it works, limits) | `check_text.py`: sentence and paragraph lengths |
 | `/explain:explain-diagram {topic}` | `diagram.html`: one self-contained page of UML class, sequence, flow or block diagrams | `render.py`: headless screenshots, console errors, Mermaid errors, overlapping labels |
 | `/explain:explain-webpage {topic}` | `index.html`: one self-contained interactive page (sliders, buttons, light and dark theme, phone-ready) | `render.py --exercise`: the same, and it drives every control once |
-| `/explain:explain-adr {number or path}` | `index.html` for one decision record (ADR), always with the same sections: the steps, a before/after diagram of the system, one card per file or tool the record names, the options, the stakes, the progress of its tasks. No CDN: it opens without a network | `render.py --exercise` |
+| `/explain:adr-explain {number or path}` | `index.html` for one decision record (ADR), always with the same sections: the steps, a before/after diagram of the system, one card per file or tool the record names, the options, the stakes, the progress of its tasks. No CDN: it opens without a network | `render.py --exercise` |
+| `/explain:adr-brief {number or path}` | nothing: a one-screen brief of one decision record in the terminal, to read or approve it in a minute. Answer with a letter to open a part, then ask for its exact text | — |
 
 The skills start on their own only when the request names the format ("explain X with a
 diagram", "explain X in HTML", "a simplified written explanation of X"), or asks to explain a
-decision record ("explain ADR 0002"). A plain "explain X" is answered in chat. Nothing is
+decision record ("explain ADR 0002"). `adr-brief` starts when the request is to read, review or
+summarise a record in the chat ("brief ADR 2"). A plain "explain X" is answered in chat. Nothing is
 published online.
 
-`explain-adr` only reads the record: it never edits it and never ticks a task. A part the record
+`adr-explain` only reads the record: it never edits it and never ticks a task. A part the record
 does not have (no status, no task list, no options) is left out of the page and named in a
 closing note. When the record and the repository disagree, the page shows it.
 
