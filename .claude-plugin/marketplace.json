@@ -105,6 +105,27 @@
         "onboarding"
       ],
       "source": "./plugins/conventions"
+    },
+    {
+      "name": "progress",
+      "displayName": "Progress",
+      "description": "Follow a long job from Claude Code: a line above the prompt and a pane, both read from a small JSON file that the job writes.",
+      "version": "0.1.0",
+      "author": {
+        "name": "rubijn",
+        "url": "https://github.com/rubijn"
+      },
+      "homepage": "https://github.com/rubijn/repo-kit-marketplace/tree/main/plugins/progress",
+      "license": "MIT",
+      "category": "productivity",
+      "keywords": [
+        "progress",
+        "status",
+        "background",
+        "mod",
+        "long-running"
+      ],
+      "source": "./plugins/progress"
     }
   ]
 }
