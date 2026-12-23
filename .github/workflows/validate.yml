@@ -55,3 +55,4 @@ jobs:
           for d in plugins/*/; do
             claude plugin validate "$d" --strict
           done
+          claude plugin test plugins/progress

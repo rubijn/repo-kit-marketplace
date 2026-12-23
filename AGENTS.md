@@ -14,6 +14,7 @@ catalog (name `repo-kit`); each directory under `plugins/` is one plugin, instal
 | `session` | says where the project stands (`whereami`), resumes from a handoff memo (`resume`), puts pending decisions to the user one dialog each (`ask-decisions`) |
 | `conventions` | checks a repository against a layout made for agents, migrates it or sets it up (`repo-layout`); checks a plugin marketplace against the marketplace rules (`marketplace-lint`) and scaffolds one that passes them (`marketplace-init`) |
 | `explain` | explains a topic, a repository or code as a text, a diagram page or a web page (`explain-text`, `explain-diagram`, `explain-webpage`); explains one decision record as a page with a fixed shape (`adr-explain`), or shows it in the terminal as a one-screen brief to open part by part (`adr-brief`) |
+| `progress` | shows where a long job is, in a line above the prompt and a pane (`/progress`), from a JSON file the job writes. A mod: hooks modules, no skill, Claude Code only |
 
 Scope: tools for working in a git repository with agents. A skill that needs something else to
 make sense (a notes vault, a knowledge base, one company's systems) does not belong here.
@@ -65,6 +66,7 @@ python3 tools/bump.py bump patch --changed       # plugin.json and catalog toget
 python3 -I -m unittest discover -s tools/tests -t tools/tests   # the shared scripts
 claude plugin validate . --strict                # the catalog
 claude plugin validate plugins/<name> --strict   # one plugin
+claude plugin test plugins/progress              # the tests of the mod
 python3 -m unittest discover -s plugins/<plugin>/skills/<skill>/scripts/tests   # one skill's tests
 python3 -m unittest discover -s plugins/conventions/skills/repo-layout/tests    # repo-layout keeps them beside scripts/
 python3 -I plugins/conventions/skills/marketplace-lint/scripts/check_marketplace.py .   # the marketplace rules, on this repository
@@ -88,7 +90,9 @@ claude plugin install <plugin>@repo-kit
 - **A skill never names its own plugin.** Write "the `linked-repos` skill", not
   `/repo-tools:linked-repos`: vendored elsewhere, the prefix is different. Only a plugin's
   `README.md` shows the full slash command.
-- **Skills only, no `commands/`.** A skill uses `allowed-tools`; an agent uses `tools`.
+- **Skills only, no `commands/`.** A skill uses `allowed-tools`; an agent uses `tools`. The one
+  exception is a mod (`progress`): TypeScript hooks modules under `hooks/`, their state contract in
+  `types/`, tests in `hooks/*.test.tsx`. It starts no process, uses no network and writes no file.
 - **A skill's `description` is its trigger contract**: when it applies, not what it is. No
   `<` or `>` in it (write `{topic}`). The folder name and the frontmatter `name` must match.
 - **Bump the version for any change to a plugin**, in the same commit: its `plugin.json`,

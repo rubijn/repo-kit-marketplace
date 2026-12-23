@@ -8,6 +8,7 @@ Claude Code and Codex plugins for working in a git repository with AI agents.
 | [`session`](plugins/session/README.md) | says where the project stands, resumes from a handoff memo, and walks a list of pending decisions with you |
 | [`conventions`](plugins/conventions/README.md) | a repository layout made for agents (`AGENTS.md`, `docs/adr/`, `.ai/`), with a skill that checks it, migrates to it or sets it up; rules for plugin marketplaces, with a skill that checks one and a skill that scaffolds one |
 | [`explain`](plugins/explain/README.md) | explains a topic, a repository or code as a controlled-language text, a diagram page or an interactive web page; explains one decision record (ADR) as a page with a fixed shape, or as a one-screen brief in the terminal |
+| [`progress`](plugins/progress/README.md) | shows where a long job is, in a line above the prompt and a pane, from a small JSON file the job writes (Claude Code only) |
 
 ## Install
 
