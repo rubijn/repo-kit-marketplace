@@ -1,14 +1,14 @@
 ---
 name: ask-decisions
-description: Put a list of pending decisions to the user one at a time, each in its own question dialog with context, a recommended answer and alternatives. Use when the user runs the ask-decisions skill, optionally with a file path and a section such as §13.
+description: Put pending decisions to the user one at a time, each in its own question dialog with context, a recommended answer and alternatives. Use whenever you are about to wait for the user's answer on one or more decisions or choices, instead of ending a reply with questions in prose, and when the user runs the ask-decisions skill, optionally with a file path and a section such as §13.
 argument-hint: "[path] [§section | heading]"
-disable-model-invocation: true
 allowed-tools: ["AskUserQuestion", "Read", "Glob", "Grep", "Edit"]
 ---
 
-Walk a list of decisions that already exists, one `AskUserQuestion` dialog per decision, then
-recap. This skill does not discover decisions: for a vague plan, use an
-interview skill such as `grill-me` first.
+Walk a list of decisions, one `AskUserQuestion` dialog per decision, then recap. The list
+already exists, in a reply or a file, or it is the decisions you were about to ask the user.
+This skill does not discover decisions: for a vague plan, use an interview skill such as
+`grill-me` first.
 
 Read `references/question-format.md` before the first question. Every question follows it.
 
@@ -16,14 +16,18 @@ Read `references/question-format.md` before the first question. Every question f
 
 `$ARGUMENTS` is `[path] [§<n> | <heading text>]`.
 
-- **No argument:** your previous reply. Take the last numbered list in it whose items carry a
-  recommendation (`Recommandé :`, `Recommended:`), or that sits under a heading naming decisions
-  ("Décisions pour toi", "Open decisions", "To validate").
+- **You started the skill yourself**, because you were about to wait for an answer: the list is
+  the decisions you were about to ask, each with the answer you recommend and the reason. Ask
+  only what the work needs now: a point you can settle from the request, the code or a sensible
+  default is not a decision.
+- **The user ran it with no argument:** your previous reply. Take the last numbered list in it
+  whose items carry a recommendation (`Recommandé :`, `Recommended:`), or that sits under a
+  heading naming decisions ("Décisions pour toi", "Open decisions", "To validate").
 - **A path:** that file. `§13` matches the heading numbered 13; other text matches a heading by
   substring. With no section, take the section named like an open-decisions section, as above.
 - **A path, and your last reply also has a list:** the file wins. Say so in one line.
 - **No list found:** say what you searched (the reply, or the file and section) and stop. Never
-  invent decisions.
+  invent decisions, in any of these cases.
 
 Say in one line how many decisions you found, and where. For each item, read the facts it needs
 from the files the source cites (`Read`, `Grep`). Do not dispatch sub-agents.
@@ -69,7 +73,8 @@ the file's language and style. For an ADR, the section becomes the dated decisio
 nothing outside it, and change `Status` only if the user asks in this dialog's free text. On
 "Show the diff first", show the exact replacement, then ask again with "Write" and "No".
 
-When the source is your reply, write nothing.
+When the source is your reply, or the decisions you were about to ask, write nothing. A single
+decision needs no table: its echo line is the recap.
 
 ## 6. Language
 

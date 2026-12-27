@@ -13,8 +13,9 @@ Skills for picking a working session up where it stopped, and for the decisions 
 | `/session:ask-decisions [path] [section]` | walks a list of pending decisions, one question dialog per decision, each with its context, a recommended answer and the alternatives; then recaps, and writes the answers back into the file the list came from if you agree |
 
 `whereami` also starts on its own when you ask where the project is ("where are we?", "what is
-left?"). `resume` and `ask-decisions` are slash-only. `whereami` and `resume` never write: no
-commit, no fetch, no checkout, no file edit.
+left?"). `ask-decisions` also starts on its own when the agent is about to wait for your answer
+on one or more decisions, in place of questions in prose at the end of a reply. `resume` is
+slash-only. `whereami` and `resume` never write: no commit, no fetch, no checkout, no file edit.
 
 ## What they read
 
@@ -40,8 +41,9 @@ plugin and saves to a temporary directory unless told otherwise.
 
 ## ask-decisions
 
-It does not discover decisions: it takes the list from the previous reply or from a section of
-a file (`§13`, or a heading). For a plan that is still vague, run an interview skill first, for
+It does not discover decisions: it takes the list from the previous reply, from a section of
+a file (`§13`, or a heading), or, when the agent starts it, from the decisions the agent was
+about to ask. For a plan that is still vague, run an interview skill first, for
 example `grill-me` from the same repository. Without the question dialog (Codex, a headless
 run), it asks one question per message in plain text.
 

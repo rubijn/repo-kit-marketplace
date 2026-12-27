@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.2
+
+- `linked-repos`: the section it writes in `CLAUDE.md` / `AGENTS.md` now tells the agent to ask
+  the user to run the skill. It told the agent to run it, which an agent cannot do: only the
+  user can start `linked-repos`. Run `update` to refresh a section already written.
+
 ## 0.11.1
 
 - `claude-move` no longer leaves state behind without a word. A folder that only has auto-memory
