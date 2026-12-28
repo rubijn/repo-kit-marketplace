@@ -66,7 +66,7 @@ keys too, so a misspelling is reported here.
 ## LAY — repository layout
 
 The findings of the `repo-layout` skill (`check_layout.py`), with their own rule IDs (ENTRY-,
-AI-, ADR-, STATE-). Its errors are FAIL here, its warnings WARN. Fix them with that skill's
+AI-, ADR-, PRD-, IDEA-, STATE-). Its errors are FAIL here, its warnings WARN. Fix them with that skill's
 `fix` mode. `--layout none` skips them, for a CI image without `git`.
 
 ## CFG — configuration

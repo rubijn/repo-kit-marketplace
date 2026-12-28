@@ -1,6 +1,6 @@
 ---
 name: repo-layout
-description: Check that a repository follows a layout made for AI agents — AGENTS.md as the entry point imported by CLAUDE.md, ADRs in docs/adr/ with a Tasks checklist, a "Decided and built" table, versioned agent material in .ai/ — and, on request, migrate the repository to it or set it up in a new one. Use when the user runs the repo-layout skill with check, fix or init, asks for that layout to be checked, applied or set up in a repository, or started a procedure that names this skill as a step. Do not use merely because a repository being worked on lacks the layout.
+description: Check that a repository follows a layout made for AI agents — AGENTS.md as the entry point imported by CLAUDE.md, ADRs in docs/adr/ with a Tasks checklist, a "Decided and built" table, optional PRDs in docs/prd/ and ideas in docs/ideas/, versioned agent material in .ai/ — and, on request, migrate the repository to it or set it up in a new one. Use when the user runs the repo-layout skill with check, fix or init, asks for that layout to be checked, applied or set up in a repository, or started a procedure that names this skill as a step. Do not use merely because a repository being worked on lacks the layout.
 argument-hint: "[check|fix|init] [path]"
 allowed-tools: ["Read", "Write", "Edit", "Glob", "Grep", "AskUserQuestion", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/check_layout.py:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/migrate.py:*)", "Bash(git rev-parse:*)", "Bash(git status:*)", "Bash(git fetch:*)", "Bash(git switch:*)", "Bash(git symbolic-ref:*)", "Bash(git branch:*)", "Bash(git log:*)", "Bash(git diff:*)", "Bash(git ls-files:*)", "Bash(git mv:*)", "Bash(git add:*)", "Bash(mkdir:*)"]
 ---
@@ -42,10 +42,10 @@ optional questions (OKF bundle) are skipped, unless the user's request already a
 2. Read `AGENTS.md` (or `AGENT.md`) and `CLAUDE.md`, then judge the rules marked **(judgment)**:
    ENTRY-03 (CLAUDE.md holds only Claude Code specifics), ENTRY-05 (a "where things are"
    section), STATE-03 (the table agrees with the ticked/total counts the script printed),
-   ADR-06 (a ticked task you can see is not built). Open an ADR only when the table and its
+   ADR-06 (a ticked task you can see is not built), IDEA-07 (a dropped idea says why). Open an ADR only when the table and its
    task count disagree.
 3. Report, shortest useful form: a verdict line (conforms / N errors, M warnings), then a table
-   grouped by area (entry point, `.ai/`, ADRs, state table): rule, what is wrong, the fix.
+   grouped by area (entry point, `.ai/`, ADRs, PRDs, ideas, state table): rule, what is wrong, the fix.
    Collapse repeated findings. Add the judgment findings, marked as such. End with what `fix`
    would change, in one paragraph. Change nothing.
 4. ENTRY-06 `info` (no OKF bundle): one closing line, as a suggestion, not a finding to fix —
@@ -55,6 +55,9 @@ optional questions (OKF bundle) are skipped, unless the user's request already a
    the `icm-architect` skill can lay out the work as an ICM workspace, one `CONTEXT.md` contract
    per working folder." Say it only when the repository holds a repeated process or a body of
    knowledge (docs, pipelines, notes); skip it for a plain code repository.
+
+6. IDEA-06 `info` (ideas whose revisit date has passed): one closing line that names them, as a
+   reminder. Absent `docs/prd/` or `docs/ideas/`: say nothing.
 
 ## fix — migrate an existing repository
 
@@ -80,11 +83,12 @@ Group the changes so the user can approve them group by group. Skip a group with
 | Group | Rules | Changes |
 |---|---|---|
 | A. Entry point | ENTRY-01, 02, 04, 05, 06 (`warn`), 07 (`warn`) | `git mv AGENT.md AGENTS.md`; or create `AGENTS.md` from `references/templates/AGENTS.template.md`, moving the shared content out of `CLAUDE.md`; `@AGENTS.md` line in `CLAUDE.md` (template `CLAUDE.template.md`); a "where things are" section that names `docs/adr/`, `.ai/`, the OKF bundle folder when one exists, and the folders that carry an ICM `CONTEXT.md`. A block that another skill writes and maintains in `CLAUDE.md` (the `## Linked repositories` block of the `linked-repos` skill) stays where it is. Fill `{group}/{project}` from `git remote get-url origin`, or drop it |
-| B. ADR folder | AI-04, ADR-01 | `mkdir -p docs && git mv .ai/adr docs/adr`; `0000-index.md` → `README.md`; stray files out of the folder |
+| B. ADR folder | AI-04, ADR-01 | `mkdir -p docs && git mv .ai/adr docs/adr`; `0000-index.md` → `README.md`; stray files out of the folder; `.ai/prd` → `docs/prd`, `.ai/ideas` → `docs/ideas` |
 | C. References | — | rewrite the paths moved in A and B (see below) |
 | D. `.ai/` tidy | AI-01, 02, 03, 05, 07, 08 | rename variant folders with `git mv` (merge if the target exists); move loose files; number the prompts with `python3 -I $S/migrate.py prompts --root <path>` (dry run, then `--apply`; it rewrites `.ai/prompts/<old>` references and lists bare names to check by hand); write `.ai/README.md` from `ai-README.template.md`, one line per folder present, a reason for each project-specific one; flag untracked files; `git add` every untracked or ignored `.md` under `.ai/` (AI-07), turning an ignored folder rule `<dir>/` into `<dir>/**`, `!<dir>/**/`, `!<dir>/**/*.md` (AI-07 in `references/rules.md`), and list any that may hold private or third-party content for the user to decide |
 | E. ADR format | ADR-02, 03, 05 | normalise titles to `# ADR NNNN — <title>` and the status and date lines; keep the wording, change only the form |
 | F. Tasks and state | ADR-04, STATE-01..03 | add a `## Tasks` checklist to each accepted ADR; add or complete the "Decided and built" table |
+| G. PRDs and ideas | PRD-01..04, IDEA-01..05, ENTRY-04 | number the files in the order of their first commit; rewrite references to a renamed file (`migrate.py refs`); normalise titles, status and date lines, keeping the wording; name the folders in `AGENTS.md`. A missing revisit date or outcome is asked of the owner, never invented |
 | — | ENTRY-06 `info` | no OKF bundle: not a group. It is offered once, after the migration (step 4, item 4) |
 | — | ENTRY-07 `info` | no ICM workspace: not a group. It is suggested in the report (step 4, item 5) |
 
@@ -172,7 +176,8 @@ in one sentence, if the README is empty). Then:
    does not track them, and the skills that write there create their own.
 4. ADRs: if decisions already exist elsewhere in the repository, treat it as `fix`. Otherwise
    point to `references/templates/adr.template.md` for the first one; `docs/adr/` is created
-   with it.
+   with it. The same goes for `docs/prd/` (`prd.template.md`) and `docs/ideas/`
+   (`idea.template.md`): created with their first file, never empty.
 5. Offer the OKF bundle exactly as in fix (step 4, item 4): one question, default No, skip silently
    if declined. When created, name `docs/okf/` in the "where things are" table of `AGENTS.md`.
 6. Run the check, report, propose a commit. Close with the optional ICM line of check
@@ -185,6 +190,6 @@ in one sentence, if the README is empty). Then:
 - Tick a task without evidence, or mark an ADR `Yes` to make the check pass.
 - Rewrite a path inside text that describes another repository, history, teaching material or
   generated output.
-- Change an ADR's status.
+- Change the status of an ADR, a PRD or an idea.
 - Copy a secret or a local home path into a new file; AI-06 findings are reported, not moved
   around.

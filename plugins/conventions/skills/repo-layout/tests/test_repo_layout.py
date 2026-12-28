@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -47,6 +48,12 @@ GOOD_AGENTS = """# AGENTS.md
 """
 
 
+GOOD_PRD = "# PRD 0001 — Invoice export\n\n- **Status:** Draft. To be reviewed.\n- **Date:** 2026-12-28\n\n## Problem\n"
+GOOD_IDEA = "# IDEA 0001 — Read it on a phone\n\n- **Status:** Raw\n- **Date:** 2026-12-28\n- **Revisit:** 2027-02-01\n- **Became:** —\n"
+WITH_DOCS = GOOD_AGENTS.replace("| `.ai/` |", "| `docs/prd/` | PRDs |\n| `docs/ideas/` | ideas |\n| `.ai/` |")
+TODAY = date(2027, 1, 1)
+
+
 def write(root: Path, rel: str, text: str) -> None:
     path = root / rel
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -65,6 +72,7 @@ def run_check(root: Path) -> check_layout.Report:
     check_layout.check_icm(root, entry, rep)
     check_layout.check_ai(root, rep)
     check_layout.check_adrs(root, rep)
+    check_layout.check_records(root, entry, rep, today=TODAY)
     check_layout.check_state(entry, rep)
     return rep
 
@@ -224,9 +232,70 @@ class CheckLayoutTest(unittest.TestCase):
         hits = sorted(f.path for f in run_check(self.root).findings if f.rule == "AI-08")
         self.assertEqual(hits, [".ai/prompts/0001-*", ".ai/prompts/00XX-draft.md"])
 
+    def records(self, *files: tuple[str, str], agents: str = WITH_DOCS) -> list[tuple[str, str, str]]:
+        """The PRD-, IDEA- and ENTRY-04 findings of a conforming repository plus these files."""
+        self.conforming()
+        write(self.root, "AGENTS.md", agents)
+        for rel, text in files:
+            write(self.root, rel, text)
+        self.rep = run_check(self.root)
+        return [(f.rule, f.severity, f.path) for f in self.rep.findings
+                if f.rule.startswith(("PRD-", "IDEA-", "ENTRY-04"))]
 
-def commit(root: Path, date: str, *paths: str) -> None:
-    env = {**os.environ, "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date}
+    def test_prd_and_ideas_are_optional(self) -> None:
+        self.assertEqual(self.records(agents=GOOD_AGENTS), [])
+
+    def test_good_prd_and_idea(self) -> None:
+        self.assertEqual(self.records(("docs/prd/0001-invoice-export.md", GOOD_PRD), ("docs/ideas/0001-phone.md", GOOD_IDEA),
+                                      ("docs/ideas/README.md", "# Ideas\n")), [])
+        self.assertEqual([(r.kind, r.number) for r in self.rep.records], [("PRD", "0001"), ("IDEA", "0001")])
+
+    def test_folders_not_named_in_agents(self) -> None:
+        hits = self.records(("docs/prd/0001-invoice-export.md", GOOD_PRD), ("docs/ideas/0001-phone.md", GOOD_IDEA), agents=GOOD_AGENTS)
+        self.assertEqual(hits, [("ENTRY-04", "warn", "AGENTS.md")] * 2)
+
+    def test_unnumbered_idea_and_wrong_title(self) -> None:
+        hits = self.records(("docs/ideas/phone.md", GOOD_IDEA), ("docs/ideas/0001-other.md", GOOD_IDEA.replace("IDEA 0001", "IDEA 0002")))
+        self.assertEqual(hits, [("IDEA-02", "warn", "docs/ideas/0001-other.md"), ("IDEA-01", "warn", "docs/ideas/phone.md")])
+
+    def test_duplicate_and_gap(self) -> None:
+        self.records(("docs/ideas/0002-a.md", GOOD_IDEA.replace("0001", "0002")), ("docs/ideas/0002-b.md", GOOD_IDEA.replace("0001", "0002")))
+        msgs = [f.message for f in self.rep.findings if f.rule == "IDEA-04"]
+        self.assertEqual(msgs, ["duplicate numbers: 0002", "gaps in numbering: 0001"])
+
+    def test_idea_header(self) -> None:
+        hits = self.records(("docs/ideas/0001-a.md", "# IDEA 0001 — A\n\n- **Status:** Accepted\n"))
+        self.assertEqual([h[0] for h in hits], ["IDEA-03", "IDEA-03"])
+
+    def test_idea_needs_revisit_or_outcome(self) -> None:
+        raw = GOOD_IDEA.replace("2027-02-01", "—")
+        promoted = GOOD_IDEA.replace("0001", "0002").replace("Raw", "Promoted")
+        done = GOOD_IDEA.replace("0001", "0003").replace("Raw", "Promoted").replace("Became:** —", "Became:** PRD 0001")
+        dropped = "# IDEA 0004 — D\n\n- **Status:** Dropped, too costly\n- **Date:** 2026-12-28\n"
+        hits = self.records(("docs/ideas/0001-a.md", raw), ("docs/ideas/0002-b.md", promoted),
+                            ("docs/ideas/0003-c.md", done), ("docs/ideas/0004-d.md", dropped))
+        self.assertEqual(hits, [("IDEA-05", "warn", "docs/ideas/0001-a.md"), ("IDEA-05", "warn", "docs/ideas/0002-b.md")])
+
+    def test_due_idea_is_a_reminder(self) -> None:
+        event = GOOD_IDEA.replace("0001", "0002").replace("2027-02-01", "after the trial")
+        hits = self.records(("docs/ideas/0001-a.md", GOOD_IDEA.replace("2027-02-01", "2027-01-01")), ("docs/ideas/0002-b.md", event))
+        self.assertEqual(hits, [("IDEA-06", "info", "docs/ideas/0001-a.md")])
+        self.assertIn("(due)", check_layout.render_text(self.rep))
+
+    def test_french_idea(self) -> None:
+        self.assertEqual(self.records(("docs/ideas/0001-a.md",
+            "# IDEA 0001 — Sur le téléphone\n\n- **Statut** : Mûrissante\n- **Date** : 2026-12-28\n- **Relire** : après l'essai\n")), [])
+
+    def test_ideas_under_ai_are_misplaced(self) -> None:
+        self.conforming()
+        write(self.root, ".ai/ideas/0001-a.md", GOOD_IDEA)
+        hits = [f for f in run_check(self.root).findings if f.rule == "AI-01"]
+        self.assertEqual([(f.severity, f.path) for f in hits], [("warn", ".ai/ideas")])
+        self.assertIn("docs/ideas", hits[0].fix)
+
+
+def commit(root: Path, when: str, *paths: str) -> None:
+    env = {**os.environ, "GIT_AUTHOR_DATE": when, "GIT_COMMITTER_DATE": when}
     subprocess.run(["git", "-C", str(root), "add", *paths], check=True)
     subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"],
                    check=True, env=env)
