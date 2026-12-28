@@ -16,7 +16,7 @@ shipping a change, and for moving a project on disk.
 | `/repo-tools:worktree-cleanup install` | puts the same check on `PATH` as `git wt-clean` |
 | `/repo-tools:commit` | writes a Conventional Commits message from the current diff and commits after your approval |
 | `/repo-tools:commit-mr` | commits, pushes the branch and opens a GitLab merge request or a GitHub pull request, after one confirmation |
-| `/repo-tools:herdr-add [session] [label] {path\|name}` | adds one [herdr](https://herdr.dev) workspace for a repository or a folder: the agent on top, a shell below, both at its root |
+| `/repo-tools:herdr-add [session] [label] {path\|name}` | adds one [herdr](https://herdr.dev) workspace for a repository or a folder: the agent on top, a shell below, both at its root; when the repository is already open, opens its missing worktrees under it |
 | `/repo-tools:claude-move {source} {dest}` | moves a project directory and repoints Claude Code's local state at the new path, after a dry run and your confirmation |
 
 An agent can start each of them when you ask for what it does: a commit, a merge request, a
@@ -77,6 +77,10 @@ key replaces it. No secret is stored there.
 of the checkout. `/repo-tools:herdr-add work notes ~/src/notes` does the same in the session
 `work`, with the label `notes`. With two arguments, the first is a session only if one has that
 name. The focus stays where it is unless you add `--focus`.
+
+When the repository is already open, the same command opens its missing git worktrees under it, each
+with a plain shell. Given one of those worktrees, it adds the workspace, agent and shell, under the
+repository.
 
 A name that is not a path is looked up in the `context.json` of the current project, then in the
 `context.json` of the folders listed in `HERDR_ADD_CONTEXT_ROOTS` (a hub project that lists all

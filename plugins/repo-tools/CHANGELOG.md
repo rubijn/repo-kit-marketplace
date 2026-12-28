@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.13.0
+
+- `herdr-add` no longer stops with an error when the repository is already open: it opens the git
+  worktrees herdr does not show yet, nested under it, each with a plain shell. Given a worktree
+  whose repository is open, it nests the new workspace under it. `--dry-run` lists them first.
+- `herdr-add` recognises an open repository by its folder, whatever its label. Exit code 5 now
+  means that another folder has the label.
+
 ## 0.12.1
 
 - `ai_config.py` 1.1.0: `secrets()` asks an `accounts` command, when one is installed and knows the

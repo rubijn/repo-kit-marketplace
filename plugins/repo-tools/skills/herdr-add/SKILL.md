@@ -1,6 +1,6 @@
 ---
 name: herdr-add
-description: Add one herdr workspace for a repository or a folder, with a coding agent in the top pane and a shell in the bottom pane, both at its root. Use when the user runs the herdr-add skill, or asks to add, open or set up a herdr workspace for a repository, a project or a folder, in the current herdr session or a named one. Not for splitting the current pane, starting an agent next to this one, or opening one workspace per linked repository (that is open-herdr of the linked-repos skill).
+description: Add one herdr workspace for a repository or a folder, with a coding agent in the top pane and a shell in the bottom pane, both at its root. Use when the user runs the herdr-add skill, or asks to add, open or set up a herdr workspace for a repository, a project or a folder, in the current herdr session or a named one. When the repository is already open, it opens the git worktrees herdr does not show yet, nested under it. Use it too when the user asks to show or open the worktrees of a repository in herdr. Not for splitting the current pane, starting an agent next to this one, or opening one workspace per linked repository (that is open-herdr of the linked-repos skill).
 argument-hint: "[session] [label] {path|name} [--focus]"
 allowed-tools: ["Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/herdr_add.py:*)"]
 ---
@@ -10,6 +10,17 @@ allowed-tools: ["Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/herdr_add.py:*)"]
 Creates one [herdr](https://herdr.dev) workspace: the agent (Claude Code by default) on top,
 about 80 % of the height, and a shell below, both with their working directory at the root of
 the target folder. The bundled script does the work, so the result is the same every time.
+
+When the repository is already open in the session, no second workspace is made:
+
+| Target | Result |
+| --- | --- |
+| its main checkout | each worktree herdr does not show yet is opened, nested under it, with a plain shell and no agent |
+| one of its worktrees, not shown yet | the workspace, agent and shell, is nested under the repository |
+| one of its worktrees, already shown | nothing; the script gives its workspace |
+
+A worktree whose folder is gone, or that an agent made for itself under `.claude/worktrees/`, is
+left out. A new explicit label still adds a separate workspace for a main checkout.
 
 ## Arguments
 
@@ -45,7 +56,8 @@ path: it saves the search and cannot pick a wrong match.
 
    Add `--focus` only when the user asked to switch to the new workspace: by default the focus
    stays here, so the conversation stays in view. `--dry-run` prints what would be created and
-   changes nothing, which helps when the arguments are ambiguous.
+   changes nothing, which helps when the arguments are ambiguous, or when the repository may have
+   many old worktrees.
 2. Read the JSON it prints and report in one or two lines: session, label, folder, and the agent
    on top. `agent_status`:
    - `ready`: done;
@@ -53,6 +65,9 @@ path: it saves the search and cannot pick a wrong match.
      folder-trust question; say so;
    - `failed: …`: the workspace and both panes exist; the agent can be started by hand in the
      top pane.
+   `already_open: true`: the project was open; name the worktrees of `worktrees_opened`, or say
+   that none was missing, and give the error of each one in `worktrees_failed`. `nested_under`:
+   the new workspace sits under its repository.
    `session_started: true` means the session was stopped and now runs in the background: give
    `herdr session attach <session>` to see it.
 3. On an error (JSON on stderr), explain it and stop:
@@ -62,7 +77,7 @@ path: it saves the search and cannot pick a wrong match.
    | 2 | wrong arguments | the table above |
    | 3 | folder not found, or the name matches several (`candidates`) | the candidates; ask for the path |
    | 4 | outside herdr without a session, or no session of that name | `herdr session list`; this skill does not create a session |
-   | 5 | the session already has a workspace with that label (`workspace_id`) | another label, or `herdr workspace focus <id>` |
+   | 5 | another folder of the session already has that label (`workspace_id`) | another label, or `herdr workspace focus <id>` |
    | 6 | herdr refused a command | its message, as it is |
    | 1 | a settings file does not parse | the file and the error |
 

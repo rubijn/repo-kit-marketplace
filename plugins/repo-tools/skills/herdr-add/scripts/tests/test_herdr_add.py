@@ -1,14 +1,16 @@
-"""Tests of herdr_add.py: arguments, target resolution, agent names. No herdr run.
+"""Tests of herdr_add.py: arguments, target resolution, agent names, worktrees. No herdr run.
 
     python3 -m unittest discover -s plugins/repo-tools/skills/herdr-add/scripts/tests -v
 """
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
@@ -104,6 +106,105 @@ class AgentName(unittest.TestCase):
 
     def test_length(self):
         self.assertLessEqual(len(ha.agent_name("x" * 60, set())), 32)
+
+
+class Worktrees(unittest.TestCase):
+    """run() against a fake herdr: the repository `site`, two worktrees, one already shown."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name).resolve()
+        for name in ("site", "site-login", "site-cart", "notes"):
+            (self.tmp / name).mkdir()
+        self.trees = [self.tree("main", "site", linked=False, shown="w1"), self.tree("feat/login", "site-login"),
+                      self.tree("feat/cart", "site-cart", shown="w2")]
+        self.workspaces = [{"workspace_id": "w1", "label": "site"}, {"workspace_id": "w2", "label": "site : cart"}]
+        self.calls, self.refuse = [], None
+
+    def tree(self, branch, name, linked=True, shown=None, gone=False):
+        tree = {"branch": branch, "path": str(self.tmp / name), "is_linked_worktree": linked, "is_prunable": gone}
+        return {**tree, "open_workspace_id": shown} if shown else tree
+
+    def herdr(self, session, *args):
+        self.calls.append(args)
+        if args[:2] == ("workspace", "list"):
+            return {"workspaces": self.workspaces}, ""
+        if args[:2] == ("worktree", "list"):
+            if args[3].endswith("notes"):
+                return None, "not a git repository"
+            return {"source": {"repo_name": "site"}, "worktrees": self.trees}, ""
+        if self.refuse and self.refuse in args:
+            return None, "refused"
+        if args[:2] in (("worktree", "open"), ("workspace", "create")):
+            return {"workspace": {"workspace_id": "w9"}, "root_pane": {"pane_id": "p1"}}, ""
+        return ({"pane": {"pane_id": "p2"}} if args[:2] == ("pane", "split") else {}), ""
+
+    def add(self, *argv):
+        env = {"HERDR_ENV": "1", "HERDR_SESSION": "work"}
+        with mock.patch.object(ha, "herdr", self.herdr), mock.patch.object(ha, "sessions", lambda: {"work": True}), \
+                mock.patch.object(ha.shutil, "which", lambda _: "herdr"), mock.patch.dict(os.environ, env), \
+                mock.patch.object(ha, "settings", lambda: dict(ha.DEFAULTS)):
+            return ha.run([str(self.tmp / a) if (self.tmp / a).is_dir() else a for a in argv])
+
+    def made(self, *kind):
+        return [c for c in self.calls if c[:2] == kind]
+
+    def test_open_repository_gets_its_missing_worktrees(self):
+        out = self.add("site")
+        self.assertTrue(out["already_open"])
+        self.assertEqual([w["label"] for w in out["worktrees_opened"]], ["site : login"])
+        call, = self.made("worktree", "open")
+        self.assertEqual(call[call.index("--workspace") + 1], "w1")
+        self.assertIn("--no-focus", call)
+        self.assertEqual(self.made("workspace", "create") + self.made("agent", "start"), [])
+
+    def test_open_under_another_label_is_recognised_by_its_folder(self):
+        self.workspaces[0]["label"] = "my site"
+        self.assertEqual(self.add("site")["workspace_id"], "w1")
+
+    def test_gone_and_agent_worktrees_are_left_out(self):
+        self.trees = [self.trees[0], self.tree("a", "gone", gone=True), self.tree("b", "site/.claude/worktrees/b")]
+        self.assertEqual(self.add("site")["worktrees_opened"], [])
+
+    def test_dry_run_opens_nothing(self):
+        out = self.add("--dry-run", "site")
+        self.assertEqual(len(out["worktrees_opened"]), 1)
+        self.assertEqual(self.made("worktree", "open"), [])
+
+    def test_a_refused_worktree_is_reported(self):
+        self.refuse = str(self.tmp / "site-login")
+        self.assertEqual(self.add("site")["worktrees_failed"][0]["error"], "refused")
+
+    def test_focus_goes_to_the_open_workspace(self):
+        self.add("--focus", "site")
+        self.assertEqual(self.made("workspace", "focus"), [("workspace", "focus", "w1")])
+
+    def test_worktree_target_is_nested_with_its_agent(self):
+        out = self.add("site-login")
+        self.assertEqual((out["nested_under"], out["label"], out["agent_status"]), ("w1", "site : login", "ready"))
+        self.assertEqual(len(self.made("worktree", "open")), 1)
+        self.assertEqual(self.made("workspace", "create"), [])
+
+    def test_worktree_target_already_shown(self):
+        out = self.add("site-cart")
+        self.assertEqual((out["workspace_id"], out["worktrees_opened"]), ("w2", []))
+
+    def test_worktree_of_a_closed_repository_is_a_plain_workspace(self):
+        self.trees[0].pop("open_workspace_id")
+        self.workspaces = []
+        self.assertEqual(self.add("site-login")["label"], "site-login")
+        self.assertEqual(len(self.made("workspace", "create")), 1)
+
+    def test_a_new_explicit_label_still_adds_a_workspace(self):
+        self.assertEqual(self.add("second", "site")["label"], "second")
+        self.assertEqual(len(self.made("workspace", "create")), 1)
+
+    def test_label_of_another_folder_is_refused(self):
+        self.workspaces.append({"workspace_id": "w3", "label": "notes"})
+        with self.assertRaises(ha.Failure) as ctx:
+            self.add("notes")
+        self.assertEqual(ctx.exception.code, ha.EXIT_TAKEN)
 
 
 if __name__ == "__main__":

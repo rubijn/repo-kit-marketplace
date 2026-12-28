@@ -12,13 +12,19 @@ order, through the `context.json` of the current project (nearest one upwards, m
 each folder of HERDR_ADD_CONTEXT_ROOTS, then as a folder of that name under
 HERDR_ADD_SEARCH_ROOTS.
 
+When the repository is already open in the session, no second workspace is made:
+  - TARGET is its main checkout: the git worktrees herdr does not show yet are opened, nested
+    under it, each with a plain shell;
+  - TARGET is one of its worktrees: the workspace (agent and shell) is nested under it.
+An explicit LABEL that no workspace has still adds a separate workspace for a main checkout.
+
 Options
   --focus     switch to the new workspace (default: the focus stays where it is)
   --dry-run   print what would be created, change nothing
 
 A stopped session is started in the background, the way `open-herdr` does. Prints one JSON
 object. Exit codes: 0 done, 2 usage, 3 target not found or ambiguous, 4 session problem,
-5 label already used in the session, 6 herdr refused a command, 1 bad settings.
+5 label already used by another folder of the session, 6 herdr refused a command, 1 bad settings.
 """
 from __future__ import annotations
 
@@ -183,6 +189,47 @@ def settings() -> ai_config.Settings:
     return ai_config.load(MARKETPLACE, PLUGIN, SKILL, defaults=DEFAULTS, plugin_dir=HERE.parents[2])
 
 
+# --- worktrees -------------------------------------------------------------------------------
+
+def checkouts(session: str, folder: Path) -> tuple[str, list[dict]]:
+    """(repository name, its checkouts as herdr lists them), or ("", []) outside git."""
+    found, _ = herdr(session, "worktree", "list", "--cwd", str(folder))
+    if found is None:
+        return "", []
+    return found["source"]["repo_name"], found["worktrees"]
+
+
+def at(trees: list[dict], folder: Path) -> dict | None:
+    return next((t for t in trees if Path(t["path"]).resolve() == folder), None)
+
+
+def worktree_label(repo: str, tree: dict) -> str:
+    """`site : login` for feat/login; the folder's name when no branch is checked out."""
+    branch = tree.get("branch")
+    return f"{repo} : {branch.split('/', 1)[-1] if branch else Path(tree['path']).name}"
+
+
+def missing(trees: list[dict]) -> list[dict]:
+    """The worktrees to open: not shown yet, still on disk, not an agent's own temporary one."""
+    return [t for t in trees if t["is_linked_worktree"] and not t["is_prunable"]
+            and not t.get("open_workspace_id") and "/.claude/worktrees/" not in t["path"]]
+
+
+def open_missing(session: str, repo: str, trees: list[dict], parent: str, dry: bool) -> dict:
+    """Open every missing worktree under `parent`. One that herdr refuses does not stop the rest."""
+    opened, failed = [], []
+    for tree in missing(trees):
+        item = {"label": worktree_label(repo, tree), "path": tree["path"]}
+        if not dry:
+            done, err = herdr(session, "worktree", "open", "--workspace", parent, "--path", tree["path"],
+                              "--label", item["label"], "--no-focus")
+            if done is None:
+                failed.append({**item, "error": err})
+                continue
+        opened.append(item)
+    return {"worktrees_opened": opened, "worktrees_failed": failed}
+
+
 def paths(values) -> list[Path]:
     return [Path(str(v)).expanduser() for v in (values or [])]
 
@@ -204,7 +251,7 @@ def run(argv: list[str]) -> dict:
     session, label, target = split_args(positional, set(known))
     folder = resolve(target, Path.cwd(), paths(conf["HERDR_ADD_CONTEXT_ROOTS"]),
                      paths(conf["HERDR_ADD_SEARCH_ROOTS"]))
-    label = label or folder.name
+    named, label = label is not None, label or folder.name
     if session is None:
         session = os.environ.get("HERDR_SESSION") if os.environ.get("HERDR_ENV") == "1" else None
         if not session:
@@ -224,6 +271,26 @@ def run(argv: list[str]) -> dict:
     if listed is None:
         raise Failure(EXIT_HERDR, f"workspace list: {err}")
     same = [w["workspace_id"] for w in listed.get("workspaces", []) if w.get("label") == label]
+    repo, trees = checkouts(session, folder)
+    here = at(trees, folder)
+    main = next((t for t in trees if not t["is_linked_worktree"]), {})
+    parent = main.get("open_workspace_id")
+    shown = here.get("open_workspace_id") if here else None
+    if shown and (not named or shown in same):
+        report = {"session": session, "path": str(folder), "workspace_id": shown, "already_open": True}
+        if here["is_linked_worktree"]:
+            report.update(worktrees_opened=[], worktrees_failed=[])
+        else:
+            report.update(open_missing(session, repo, trees, shown, dry))
+        if focus and not dry:
+            done, err = herdr(session, "workspace", "focus", shown)
+            if done is None:
+                raise Failure(EXIT_HERDR, f"workspace focus: {err}", workspace_id=shown)
+        return {"dry_run": True, **report} if dry else report
+    nested = bool(here and here["is_linked_worktree"] and parent and not shown)
+    if nested and not named:
+        label = worktree_label(repo, here)
+        same = [w["workspace_id"] for w in listed.get("workspaces", []) if w.get("label") == label]
     if same:
         raise Failure(EXIT_TAKEN, f"session '{session}' already has a workspace '{label}'",
                       workspace_id=same[0])
@@ -232,13 +299,16 @@ def run(argv: list[str]) -> dict:
     name = agent_name(label, taken)
     kind = str(conf["HERDR_ADD_AGENT"])
     report = {"session": session, "label": label, "path": str(folder), "agent": name, "kind": kind}
+    if nested:
+        report["nested_under"] = parent
     if dry:
         return {"dry_run": True, **report}
 
-    created, err = herdr(session, "workspace", "create", "--cwd", str(folder), "--label", label,
-                         "--focus" if focus else "--no-focus")
+    how = (["worktree", "open", "--workspace", parent, "--path", str(folder)] if nested
+           else ["workspace", "create", "--cwd", str(folder)])
+    created, err = herdr(session, *how, "--label", label, "--focus" if focus else "--no-focus")
     if created is None:
-        raise Failure(EXIT_HERDR, f"workspace create: {err}")
+        raise Failure(EXIT_HERDR, f"{how[0]} {how[1]}: {err}")
     workspace = created["workspace"]["workspace_id"]
     top = created["root_pane"]["pane_id"]
     split, err = herdr(session, "pane", "split", top, "--direction", "down",
