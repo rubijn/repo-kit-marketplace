@@ -18,6 +18,7 @@ import subprocess
 import sys
 import unicodedata
 from dataclasses import asdict, dataclass, field
+from datetime import date
 from pathlib import Path
 
 KNOWN_AI_DIRS = {
@@ -29,6 +30,7 @@ AI_DIR_VARIANTS = {
     "prompt": "prompts", "handoffs": "handoff",
 }
 LEGACY_ADR_DIRS = ("adr", "adrs", "decisions")
+MISPLACED_AI_DIRS = {"prd": "docs/prd", "prds": "docs/prd", "idea": "docs/ideas", "ideas": "docs/ideas"}
 ADR_FILE = re.compile(r"^(\d{4})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$")
 ADR_FILE_LOOSE = re.compile(r"^(\d{4})[-_].+\.md$")
 LANG_DIR = re.compile(r"^[a-z]{2}$")
@@ -62,6 +64,28 @@ OKF_SEARCH_DEPTH = 3
 OKF_SKIP_DIRS = {".git", "node_modules", ".venv", "venv", "vendor", "dist", "build", "target", "__pycache__"}
 ICM_CONTRACT = "CONTEXT.md"
 ICM_SEARCH_DEPTH = 3
+FIELD_LINE = re.compile(r"^\s*[-*]\s*([^\W\d_]+)\s*:\s*(.*)$")
+FIELD_NAMES = {"statut": "status", "relire": "revisit", "devenu": "became", "devenue": "became"}
+OPEN_IDEA_WORDS = {"raw", "ripening", "brute", "murissante"}
+PROMOTED_WORDS = {"promoted", "promue"}
+
+
+@dataclass(frozen=True)
+class RecordKind:
+    name: str  # PRD | IDEA: the rule prefix and the word of the title
+    folder: str
+    statuses: frozenset[str]
+    words: str
+
+
+RECORD_KINDS = (
+    RecordKind("PRD", "docs/prd",
+               frozenset({"draft", "brouillon"} | STATUS_WORDS),
+               "Draft, Proposed, Accepted, Superseded, Deprecated or Rejected"),
+    RecordKind("IDEA", "docs/ideas",
+               frozenset(OPEN_IDEA_WORDS | PROMOTED_WORDS | {"dropped", "abandonnee"}),
+               "Raw, Ripening, Promoted or Dropped"),
+)
 
 
 @dataclass
@@ -87,6 +111,17 @@ class Adr:
 
 
 @dataclass
+class Record:
+    kind: str
+    number: str
+    path: str
+    title: str = ""
+    status: str = ""
+    revisit: str = ""
+    due: bool = False
+
+
+@dataclass
 class Report:
     root: str
     entry_file: str = ""
@@ -96,6 +131,7 @@ class Report:
     ai_dirs: list[str] = field(default_factory=list)
     findings: list[Finding] = field(default_factory=list)
     adrs: list[Adr] = field(default_factory=list)
+    records: list[Record] = field(default_factory=list)
 
     def add(self, rule: str, severity: str, path: str, message: str, fix: str = "") -> None:
         self.findings.append(Finding(rule, severity, path, message, fix))
@@ -303,6 +339,11 @@ def check_ai(root: Path, rep: Report) -> None:
             if name in LEGACY_ADR_DIRS:
                 rep.add("AI-04", "error", rel, "ADRs are under .ai/",
                         f"git mv {rel} docs/adr, then rewrite references (migrate.py refs {rel}/ docs/adr/)")
+                continue
+            if name in MISPLACED_AI_DIRS:
+                target = MISPLACED_AI_DIRS[name]
+                rep.add("AI-01", "warn", rel, f"belongs in {target}/",
+                        f"git mv {rel} {target}, then rewrite references (migrate.py refs {rel}/ {target}/)")
                 continue
             if name in AI_DIR_VARIANTS:
                 canon = AI_DIR_VARIANTS[name]
@@ -527,6 +568,111 @@ def check_adrs(root: Path, rep: Report) -> None:
         rep.adrs = check_adr_dir(legacy, root, rep, legacy=True)
 
 
+# ---------------------------------------------------------------- PRD and IDEA (optional)
+
+
+def is_due(revisit: str, today: date) -> bool:
+    """True when the first ISO date of a Revisit line is today or earlier. An event has none."""
+    m = ISO_DATE.search(revisit)
+    if not m:
+        return False
+    try:
+        return date.fromisoformat(m.group(0)) <= today
+    except ValueError:
+        return False
+
+
+def parse_record(path: Path, number: str, kind: RecordKind, root: Path, rep: Report, today: date) -> Record:
+    rel = path.relative_to(root).as_posix()
+    rec = Record(kind=kind.name, number=number, path=rel)
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    first = next((ln for ln in lines if ln.strip()), "")
+    rec.title = first.lstrip("# ").strip()
+    m = re.match(rf"^# {kind.name} (\d{{4}}) — \S", first)
+    if not m or m.group(1) != number:
+        rep.add(f"{kind.name}-02", "warn", rel, f"first line is not `# {kind.name} {number} — <title>`",
+                "fix the title, or the file name when the number is wrong")
+
+    fields: dict[str, str] = {}
+    for ln in lines[1:]:
+        if ln.startswith("## "):
+            break
+        fm = FIELD_LINE.match(ln.replace("**", ""))
+        if fm:
+            fields.setdefault(FIELD_NAMES.get(fold(fm.group(1)), fold(fm.group(1))), fm.group(2).strip(" —–-"))
+    rec.status = fields.get("status", "")
+    rec.revisit = fields.get("revisit", "")
+    word = fold(re.split(r"[\s,;(.]", rec.status, maxsplit=1)[0])
+    rule = f"{kind.name}-03"
+    if not rec.status:
+        rep.add(rule, "warn", rel, "no status line before the first section", f"add `- **Status:** {kind.words}`")
+    elif word not in kind.statuses:
+        rep.add(rule, "warn", rel, f"status {rec.status[:40]!r} is not in the vocabulary", f"start it with {kind.words}")
+    if not ISO_DATE.search(fields.get("date", "")):
+        rep.add(rule, "warn", rel, "no `Date: YYYY-MM-DD` line before the first section", "add `- **Date:** YYYY-MM-DD`")
+
+    if kind.name == "IDEA":
+        if word in PROMOTED_WORDS and not fields.get("became"):
+            rep.add("IDEA-05", "warn", rel, "promoted idea that does not say what it became",
+                    "add `- **Became:** PRD NNNN` (or the ADR, or the change)")
+        elif word in OPEN_IDEA_WORDS and not rec.revisit:
+            rep.add("IDEA-05", "warn", rel, "open idea without a revisit line",
+                    "add `- **Revisit:** YYYY-MM-DD`, or the event that brings it back")
+        elif word in OPEN_IDEA_WORDS and is_due(rec.revisit, today):
+            rec.due = True
+            rep.add("IDEA-06", "info", rel, f"to read again since {ISO_DATE.search(rec.revisit).group(0)}",
+                    "promote it, drop it with the reason, or give it a new date")
+    return rec
+
+
+def check_record_dir(folder: Path, kind: RecordKind, root: Path, rep: Report, today: date) -> list[Record]:
+    records: list[Record] = []
+    where = folder.relative_to(root).as_posix()
+    stems = {p.stem for p in folder.glob("*.md")}
+    for entry in sorted(folder.iterdir(), key=lambda p: p.name):
+        name = entry.name
+        rel = f"{where}/{name}"
+        if name in (".DS_Store", "README.md"):
+            continue
+        if entry.is_dir():
+            if LANG_DIR.match(name):
+                records.extend(check_record_dir(entry, kind, root, rep, today))
+            elif name not in stems:
+                rep.add(f"{kind.name}-01", "warn", rel, "folder that is neither a language folder nor a record's assets")
+            continue
+        m = ADR_FILE.match(name)
+        if not m or m.group(1) == "0000":
+            rep.add(f"{kind.name}-01", "warn", rel, "file name is not NNNN-kebab-slug.md",
+                    "give it the next free number, or move it out of the folder")
+            continue
+        records.append(parse_record(entry, m.group(1), kind, root, rep, today))
+
+    numbers = [r.number for r in records if Path(r.path).parent == folder.relative_to(root)]
+    dup = sorted({n for n in numbers if numbers.count(n) > 1})
+    if dup:
+        rep.add(f"{kind.name}-04", "warn", where, f"duplicate numbers: {', '.join(dup)}",
+                "keep the older one, give the newer the next free number")
+    present = {int(n) for n in numbers}
+    missing = [f"{i:04d}" for i in range(1, max(present, default=0) + 1) if i not in present]
+    if missing:
+        rep.add(f"{kind.name}-04", "warn", where, f"gaps in numbering: {', '.join(missing[:10])}",
+                "a dropped record keeps its file, with the reason")
+    return records
+
+
+def check_records(root: Path, entry_text: str, rep: Report, today: date | None = None) -> None:
+    """PRD- and IDEA- rules. Both folders are optional: nothing is reported when they are absent,
+    and never an error when they are present."""
+    for kind in RECORD_KINDS:
+        folder = root / kind.folder
+        if not folder.is_dir():
+            continue
+        if entry_text and kind.folder not in entry_text:
+            rep.add("ENTRY-04", "warn", rep.entry_file, f"does not mention {kind.folder}/",
+                    f"add {kind.folder}/ to its 'where things are' section")
+        rep.records.extend(check_record_dir(folder, kind, root, rep, today or date.today()))
+
+
 # ---------------------------------------------------------------- STATE
 
 
@@ -608,6 +754,11 @@ def render_text(rep: Report) -> str:
             tasks = f"{a.tasks_done}/{a.tasks_total}" if a.has_tasks else "-"
             row = a.table_row if len(a.table_row) <= 140 else a.table_row[:137] + "..."
             out.append(f"  {a.number}  {a.status[:30]:30}  tasks {tasks:6}  {row or '(not in table)'}")
+    if rep.records:
+        out += ["", "PRDs and ideas (number, status, revisit, title):"]
+        for r in rep.records:
+            revisit = f"  revisit {r.revisit[:40]}{' (due)' if r.due else ''}" if r.revisit else ""
+            out.append(f"  {r.kind:4} {r.number}  {r.status[:30]:30}{revisit}  {r.title}")
     counts = {s: sum(f.severity == s for f in rep.findings) for s in order}
     out += ["", f"Summary: {counts['error']} error(s), {counts['warn']} warning(s), {counts['info']} info"
             " (a line ending in '(N in M file(s))' groups N findings)"]
@@ -635,6 +786,7 @@ def main(argv: list[str] | None = None) -> int:
     check_icm(root, entry_text, rep)
     check_ai(root, rep)
     check_adrs(root, rep)
+    check_records(root, entry_text, rep)
     check_state(entry_text, rep)
 
     if args.json:

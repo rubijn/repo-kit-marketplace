@@ -20,6 +20,8 @@ is in transition or not built yet.}
 | --- | --- |
 | `{src}/` | {role} |
 | `docs/adr/` | Architecture decision records: `NNNN-slug.md`, each with a `Tasks` checklist. An unticked task is not built. |
+| `docs/prd/` | {Only when it exists.} Product requirement documents: `NNNN-slug.md`, what a product should be, before its ADRs. |
+| `docs/ideas/` | {Only when it exists.} Ideas nobody has decided yet: `NNNN-slug.md`, each with a date to read it again. Nothing here is a decision. |
 | `docs/okf/` | {Only when the bundle exists; delete the row otherwise.} OKF v0.2 documentation bundle for agents and RAG, in English: contents, purpose, stack, build, deployment, configuration, each fact with its source. Start at [`docs/okf/index.md`](docs/okf/index.md). |
 | `.ai/` | Working material of agents, versioned: see [`.ai/README.md`](.ai/README.md). Hidden in Finder and skipped by some tools; read it from here. |
 

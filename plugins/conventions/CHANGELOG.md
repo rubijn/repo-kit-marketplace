@@ -1,10 +1,22 @@
 # Changelog
 
-## 0.5.1
+## 0.6.1
 
 - `ai_config.py` 1.1.0: `secrets()` asks an `accounts` command, when one is installed and knows the
   connection, before it reads the secret file. No skill of this plugin reads a secret that way
   today: the file is kept identical in every marketplace.
+
+## 0.6.0
+
+- `repo-layout` knows two optional folders (ADR 0006): `docs/prd/`, product requirement documents
+  (rules PRD-01 to PRD-04), and `docs/ideas/`, ideas nobody has decided yet (IDEA-01 to IDEA-07),
+  both numbered like the ADRs. An open idea needs a revisit date or event, a promoted one says what
+  it became; a passed date is reported as `info`. Nothing is reported when the folders are absent,
+  and these rules never report an error.
+- ENTRY-04 warns when `AGENTS.md` does not name one of these folders; AI-01 sends `.ai/prd/` and
+  `.ai/ideas/` to `docs/`.
+- New templates `prd.template.md` and `idea.template.md`; `fix` has a group for both folders.
+- `marketplace-lint` (`check_marketplace.py` 2.2.0) reports the new rules with the other LAY findings.
 
 ## 0.5.0
 
