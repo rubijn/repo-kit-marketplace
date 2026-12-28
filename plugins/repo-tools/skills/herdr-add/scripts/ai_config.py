@@ -1,4 +1,4 @@
-# ai_config 1.0.0 - edit shared/scripts/ai_config.py only; tools/sync-shared.py writes the copies
+# ai_config 1.1.0 - edit shared/scripts/ai_config.py only; tools/sync-shared.py writes the copies
 """Settings and secrets of a plugin: one convention for every plugin of this marketplace.
 
 Do not edit a copy inside a plugin: edit shared/scripts/ai_config.py, then run
@@ -19,6 +19,12 @@ Keys are flat UPPER_SNAKE_CASE. A key that names a secret (..._TOKEN, _API_KEY, 
 _PASSWORD, _PRIVATE_KEY) is refused in a settings file: secrets live in
 ~/.config/ai/<service>/<profile>.json and are read with secrets().
 
+secrets() looks, in this order: the environment, key by key; the `accounts` command when it is
+installed and knows the connection <service>/<profile>; the secret file. `accounts` is any command
+of that name whose `get <service>/<profile> --json` writes one JSON object {VARIABLE: value} and
+exits 0, or exits 2 when it does not know the connection. AI_ACCOUNTS names another command, or
+turns it off with "off".
+
 AI_CONFIG_HOME replaces ~/.config/ai as a whole (tests, containers). XDG_CONFIG_HOME is not read.
 
 CLI (stdlib only, run with python3 -I):
@@ -37,18 +43,21 @@ import argparse
 import json
 import os
 import re
+import shutil
 import stat
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Iterable, Mapping, NamedTuple
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 EXIT_OK, EXIT_ERROR, EXIT_ACTION = 0, 1, 3
 
 KEY_SHAPE = re.compile(r"^[A-Z][A-Z0-9_]*$")
 SECRET_KEY = re.compile(r"(_TOKEN|_API_KEY|_SECRET|_PASSWORD|_PRIVATE_KEY)$")
 NAME_SHAPE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 LEVELS = ("marketplace", "plugin", "skill")
+ACCOUNTS_TIMEOUT = 30  # seconds: a keychain may ask the user for an authorisation
 
 _warned: set[str] = set()
 
@@ -326,10 +335,57 @@ def secrets_path(service: str, profile: str = "default",
     return Path(override).expanduser() if override else config_home(env) / service / f"{profile}.json"
 
 
+def accounts_command(env: Mapping[str, str] | None = None) -> str | None:
+    """The `accounts` command to ask, or None when it is absent or turned off."""
+    env = os.environ if env is None else env
+    name = env.get("AI_ACCOUNTS") or "accounts"
+    return None if name == "off" else shutil.which(name, path=env.get("PATH", ""))
+
+
+def _from_accounts(service: str, profile: str, required: list[str],
+                   env: Mapping[str, str]) -> dict[str, str] | None:
+    """The variables `accounts` gives for this connection; None sends the caller to the file.
+
+    All or nothing: when one required key is absent, nothing is taken, so that an identifier of
+    one source is never used with the token of another.
+    """
+    command = accounts_command(env)
+    if command is None:
+        return None
+    connection = f"{service}/{profile}"
+    try:
+        done = subprocess.run([command, "get", connection, "--json"], stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=ACCOUNTS_TIMEOUT, env=dict(env))
+    except (OSError, subprocess.SubprocessError, UnicodeError) as exc:
+        _warn(f"warning: accounts did not answer for {connection} ({type(exc).__name__}); "
+              f"reading the secret file")
+        return None
+    if done.returncode == 2:  # a connection it does not know: the file is the normal place
+        return None
+    data = None
+    if done.returncode == 0:
+        try:
+            data = json.loads(done.stdout)
+        except ValueError:
+            pass
+    # Neither output is quoted: this module cannot vouch that it holds no value.
+    if not isinstance(data, dict):
+        _warn(f"warning: accounts knows {connection} but gave no key; run: accounts status")
+        return None
+    values = {k: v for k, v in data.items() if isinstance(v, str) and v}
+    absent = [k for k in required if k not in values]
+    if absent:
+        _warn(f"warning: accounts gives no {', '.join(absent)} for {connection}; "
+              f"reading the secret file")
+        return None
+    return values
+
+
 def secrets(service: str, profile: str = "default", *, required: Iterable[str] = (),
             optional: Iterable[str] = (), legacy: Iterable[Legacy] = (),
             env: Mapping[str, str] | None = None, create: bool = True) -> Secrets:
-    """Read ~/.config/ai/<service>/<profile>.json; a variable of the same name wins per key.
+    """The keys of one connection: the environment per key, else `accounts`, else the file
+    ~/.config/ai/<service>/<profile>.json.
 
     A required key with no value anywhere: the file is created with every key empty (mode 600),
     and ActionNeeded is raised so the caller can exit 3 and tell the user to fill it in.
@@ -340,7 +396,11 @@ def secrets(service: str, profile: str = "default", *, required: Iterable[str] =
     path = secrets_path(service, profile, env)
     data: dict | None = None
     source = str(path)
-    if path.is_file():
+    given = (None if required and all(env.get(k) for k in required)
+             else _from_accounts(service, profile, [k for k in required if not env.get(k)], env))
+    if given is not None:
+        data, source = given, f"accounts {service}/{profile}"
+    elif path.is_file():
         if _loose(path):
             raise ConfigError(f"{path} is readable by other users; run: chmod 600 {path}")
         data = _parse_json(path)

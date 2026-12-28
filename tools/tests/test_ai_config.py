@@ -226,6 +226,87 @@ class SecretsTests(Base):
         self.assertFalse((self.home / "svc").exists())
 
 
+class Accounts(Base):
+    """The `accounts` command, replaced by a small script; the real one is never on the PATH here."""
+
+    def install(self, body, name="accounts"):
+        tool = self.root / "bin" / name
+        write(tool, f"#!{sys.executable}\nimport json, os, sys, time\n{body}\n", mode=0o700)
+        self.env["PATH"] = str(tool.parent)
+        return tool
+
+    def give(self, **values):
+        return self.install(f"assert sys.argv[1:] == ['get', 'svc/main', '--json']\nprint(json.dumps({values!r}))")
+
+    def read(self, **kw):
+        kw.setdefault("required", ["T_API_KEY"])
+        with redirect_stderr(io.StringIO()) as err:
+            try:
+                return ai_config.secrets("svc", "main", env=self.env, **kw)
+            finally:
+                self.stderr = err.getvalue()
+
+    def file(self, **values):
+        return write(self.home / "svc/main.json", values)
+
+    def test_accounts_wins_over_the_file(self):
+        self.give(T_API_KEY=SECRET_VALUE)
+        self.file(T_API_KEY="old")
+        s = self.read()
+        self.assertEqual((s["T_API_KEY"], s.source, self.stderr), (SECRET_VALUE, "accounts svc/main", ""))
+        self.assertNotIn(SECRET_VALUE, repr(s))
+
+    def test_environment_wins_and_accounts_is_not_called(self):
+        self.install(f"open({str(self.root / 'called')!r}, 'w')")
+        self.env["T_API_KEY"] = "from-env"
+        self.assertEqual(self.read()["T_API_KEY"], "from-env")
+        self.assertFalse((self.root / "called").exists())
+
+    def test_unknown_connection_reads_the_file_silently(self):
+        self.install("sys.exit(2)")
+        self.file(T_API_KEY="file")
+        self.assertEqual((self.read()["T_API_KEY"], self.stderr), ("file", ""))
+
+    def test_failure_warns_without_quoting_and_reads_the_file(self):
+        for body in (f"print({SECRET_VALUE!r}); print({SECRET_VALUE!r}, file=sys.stderr); sys.exit(1)",
+                     f"print({SECRET_VALUE!r})", "print('[]')"):
+            ai_config._warned.clear()
+            self.install(body)
+            self.file(T_API_KEY="file")
+            self.assertEqual(self.read()["T_API_KEY"], "file")
+            self.assertIn("accounts knows svc/main but gave no key", self.stderr)
+            self.assertNotIn(SECRET_VALUE, self.stderr)
+
+    def test_never_mixes_two_sources(self):
+        self.give(T_EMAIL="new@example.com")
+        self.file(T_EMAIL="old@example.com", T_API_KEY="old")
+        s = self.read(required=["T_EMAIL", "T_API_KEY"])
+        self.assertEqual((s["T_EMAIL"], s["T_API_KEY"]), ("old@example.com", "old"))
+        self.assertIn("T_API_KEY", self.stderr)
+
+    def test_no_answer_in_time(self):
+        self.install("time.sleep(5)")
+        self.file(T_API_KEY="file")
+        self.addCleanup(setattr, ai_config, "ACCOUNTS_TIMEOUT", ai_config.ACCOUNTS_TIMEOUT)
+        ai_config.ACCOUNTS_TIMEOUT = 0.2
+        self.assertEqual(self.read()["T_API_KEY"], "file")
+        self.assertIn("did not answer", self.stderr)
+
+    def test_off_and_other_name(self):
+        self.give(T_API_KEY="tool")
+        self.file(T_API_KEY="file")
+        self.env["AI_ACCOUNTS"] = "off"
+        self.assertEqual(self.read()["T_API_KEY"], "file")
+        self.env["AI_ACCOUNTS"] = str(self.install("print(json.dumps({'T_API_KEY': 'other'}))", name="my-accounts"))
+        self.assertEqual(self.read()["T_API_KEY"], "other")
+
+    def test_nothing_anywhere_still_creates_the_empty_file(self):
+        self.install("sys.exit(2)")
+        with self.assertRaises(ai_config.ActionNeeded):
+            self.read()
+        self.assertTrue((self.home / "svc/main.json").is_file())
+
+
 class Cli(Base):
     def run_cli(self, *argv):
         old = os.environ.get("AI_CONFIG_HOME")
