@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.3
+
+- `vendor.py` 1.1.1: the head of `VENDOR.md` no longer calls every component third-party, which was
+  wrong for a marketplace that also vendors its own. It says they are maintained outside the
+  repository, and that the Upstream column tells where each one comes from. The file changes at the
+  next command that rewrites it. `marketplace-init --update-tools` updates the copy of a
+  marketplace.
+
 ## 0.6.2
 
 - `bump.py` 1.0.1: a plugin named like its marketplace, the owner or another plugin's author gets
