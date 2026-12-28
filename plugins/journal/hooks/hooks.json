@@ -1,0 +1,17 @@
+{
+  "description": "Say at the start of a session which past days have no entry. Silent in a project without journal/journal.json.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/skills/journal/scripts/journal.py\" remind",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

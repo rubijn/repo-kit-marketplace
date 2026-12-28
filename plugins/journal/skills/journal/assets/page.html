@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+{{BASE}}
+</style>
+{{THEME}}
+</head>
+<body>
+<aside class="side">
+  <a class="brand" href="#home">{{BRAND}}</a>
+  <nav aria-label="{{DAYS_LABEL}}">{{MENU}}</nav>
+</aside>
+<main>
+  <article class="home page" id="home">
+    <header>
+      <div>
+        <h1>{{HEADING}}</h1>
+        <p>{{INTRO}}</p>
+      </div>
+      {{HERO}}
+    </header>
+    {{CARDS}}
+    {{STRIP}}
+    {{STORIES}}
+  </article>
+  {{DAYS}}
+</main>
+<dialog aria-label="{{VIEWER}}">
+  <img alt="">
+  <footer><button data-step="-1">{{PREVIOUS}}</button><span></span><button data-step="1">{{NEXT}}</button><button data-close>{{CLOSE}}</button></footer>
+</dialog>
+<script>
+const pages = [...document.querySelectorAll('main > article')];
+pages.forEach(p => p.classList.add('page'));
+document.documentElement.classList.add('js');
+const current = () => document.querySelector('.page.active');
+
+function show() {
+  const page = document.getElementById(location.hash.slice(1));
+  const chosen = pages.includes(page) ? page : pages[0];
+  document.querySelectorAll('video').forEach(v => v.pause());
+  pages.forEach(p => p.classList.toggle('active', p === chosen));
+  document.querySelectorAll('.side nav a').forEach(a =>
+    a.hash === '#' + chosen.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', show);
+show();
+
+const viewer = document.querySelector('dialog'), large = viewer.querySelector('img'), caption = viewer.querySelector('span');
+let series = [], rank = 0;
+function display(i) {
+  rank = (i + series.length) % series.length;
+  const a = series[rank];
+  large.src = a.href;
+  large.alt = caption.textContent = a.dataset.caption || a.textContent.trim();
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-view]');
+  if (!a || e.metaKey || e.ctrlKey) return;
+  e.preventDefault();
+  series = [...current().querySelectorAll('a[data-view]')].filter((x, i, t) => x === a || (x.href !== a.href && t.findIndex(y => y.href === x.href) === i));
+  display(series.indexOf(a));
+  viewer.showModal();
+});
+viewer.addEventListener('click', e => {
+  if (e.target.dataset.step) display(rank + Number(e.target.dataset.step));
+  else if (e.target === viewer || e.target === large || 'close' in e.target.dataset) viewer.close();
+});
+addEventListener('keydown', e => {
+  const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!way || e.metaKey || e.altKey) return;
+  if (viewer.open) { e.preventDefault(); return display(rank + way); }
+  if (e.target.closest('video, .strip, .scroll, .side nav')) return;
+  const p = pages[pages.indexOf(current()) + way];
+  if (p) location.hash = p.id;
+});
+</script>
+</body>
+</html>
