@@ -19,9 +19,9 @@ shipping a change, and for moving a project on disk.
 | `/repo-tools:herdr-add [session] [label] {path\|name}` | adds one [herdr](https://herdr.dev) workspace for a repository or a folder: the agent on top, a shell below, both at its root |
 | `/repo-tools:claude-move {source} {dest}` | moves a project directory and repoints Claude Code's local state at the new path, after a dry run and your confirmation |
 
-`commit`, `commit-mr` and `herdr-add` can start on their own when you ask for a commit, a merge
-request or a herdr workspace;
-`commit-mr` still shows everything and waits for your confirmation, unless you told it to stop asking. The others are slash-only. Every
+An agent can start each of them when you ask for what it does: a commit, a merge request, a
+herdr workspace, a cleanup.
+`commit-mr` still shows everything and waits for your confirmation, unless you told it to stop asking. Every
 write, deletion, push or request is shown first.
 
 ## linked-repos

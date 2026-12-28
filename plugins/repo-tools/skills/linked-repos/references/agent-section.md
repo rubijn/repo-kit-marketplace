@@ -36,7 +36,7 @@ When the user names one of these projects (by key or `name`):
    unless asked.
 4. Do not follow that repo's own `context.json` unless asked.
 
-Do not edit `context.json`, `context.local.json` or `.env` by hand — ask the user to run the `linked-repos` skill (`update`).
+Do not edit `context.json`, `context.local.json` or `.env` by hand — use the `linked-repos` skill (`update`).
 <!-- linked-repos:end -->
 ```
 

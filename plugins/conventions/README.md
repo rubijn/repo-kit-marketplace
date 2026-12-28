@@ -45,7 +45,7 @@ can point to evidence in the repository, and never changes the status of a decis
 
 ## Marketplaces
 
-Two skills for the maintainer of a Claude Code / Codex plugin marketplace. Both are slash-only.
+Two skills for the maintainer of a Claude Code / Codex plugin marketplace.
 
 | Command | Does |
 | --- | --- |

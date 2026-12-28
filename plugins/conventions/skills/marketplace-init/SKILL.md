@@ -1,8 +1,7 @@
 ---
 name: marketplace-init
-description: Scaffold a new Claude Code / Codex plugin marketplace that follows a set of marketplace rules from the first commit — catalog, one hello plugin with shipped config defaults and the ai_config.py resolver, the generic repository tools (validate.py, bump.py, optionally pack.py and vendor.py), AGENTS.md and CLAUDE.md, docs/adr/, .ai/, CI for GitLab or GitHub — then prove it with the same check the marketplace-lint skill runs; or refresh those tools in an existing marketplace. Use when the user runs the marketplace-init skill with {name} [path], or with --update-tools [path].
+description: Scaffold a new Claude Code / Codex plugin marketplace that follows a set of marketplace rules from the first commit — catalog, one hello plugin with shipped config defaults and the ai_config.py resolver, the generic repository tools (validate.py, bump.py, optionally pack.py and vendor.py), AGENTS.md and CLAUDE.md, docs/adr/, .ai/, CI for GitLab or GitHub — then prove it with the same check the marketplace-lint skill runs; or refresh those tools in an existing marketplace. Use when the user asks for a new plugin marketplace or to refresh those tools, or runs the marketplace-init skill with {name} [path] or --update-tools [path].
 argument-hint: "{name} [path] | --update-tools [path]"
-disable-model-invocation: true
 allowed-tools: ["Read", "AskUserQuestion", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/init_marketplace.py:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/check_marketplace.py:*)", "Bash(python3 -I tools/validate.py:*)", "Bash(git rev-parse:*)", "Bash(git init:*)", "Bash(git add -A:*)", "Bash(git status:*)", "Bash(claude plugin validate:*)"]
 ---
 

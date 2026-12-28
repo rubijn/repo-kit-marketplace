@@ -14,8 +14,8 @@ Skills for picking a working session up where it stopped, and for the decisions 
 
 `whereami` also starts on its own when you ask where the project is ("where are we?", "what is
 left?"). `ask-decisions` also starts on its own when the agent is about to wait for your answer
-on one or more decisions, in place of questions in prose at the end of a reply. `resume` is
-slash-only. `whereami` and `resume` never write: no commit, no fetch, no checkout, no file edit.
+on one or more decisions, in place of questions in prose at the end of a reply. `resume`
+starts when you ask to pick up from a handoff. `whereami` and `resume` never write: no commit, no fetch, no checkout, no file edit.
 
 ## What they read
 

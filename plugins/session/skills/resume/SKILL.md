@@ -1,8 +1,7 @@
 ---
 name: resume
-description: Resume work from a handoff memo saved in .ai/handoff/ — picks the memo, checks it against the branch and the code, reports, then waits. Use when the user runs the resume skill.
+description: Resume work from a handoff memo saved in .ai/handoff/ — picks the memo, checks it against the branch and the code, reports, then waits. Use when the user asks to resume from a handoff, or runs the resume skill.
 argument-hint: "[slug | path] [task]"
-disable-model-invocation: true
 allowed-tools: ["Read", "Glob", "Grep", "Bash(ls:*)", "Bash(git rev-parse:*)", "Bash(git branch --show-current)", "Bash(git status:*)", "Bash(git log:*)", "Bash(git diff:*)"]
 ---
 

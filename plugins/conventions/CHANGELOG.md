@@ -1,10 +1,15 @@
 # Changelog
 
-## 0.4.1
+## 0.5.1
 
 - `ai_config.py` 1.1.0: `secrets()` asks an `accounts` command, when one is installed and knows the
   connection, before it reads the secret file. No skill of this plugin reads a secret that way
   today: the file is kept identical in every marketplace.
+
+## 0.5.0
+
+- An agent can start `marketplace-lint` and `marketplace-init` (`disable-model-invocation` removed).
+  `marketplace-init` still asks its questions and shows a dry run before it writes.
 
 ## 0.4.0
 
