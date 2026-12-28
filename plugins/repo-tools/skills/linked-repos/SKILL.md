@@ -1,8 +1,7 @@
 ---
 name: linked-repos
-description: Set up or reconcile the linked repositories a project declares in context.json, context.local.json and .env. Use when the user runs the linked-repos skill with init, update or install (the global open-editor, open-dir, open-repo, open-cd and open-herdr commands, and the editor open-editor uses).
+description: Set up or reconcile the linked repositories a project declares in context.json, context.local.json and .env. Use when the user asks to link a repository to this one or to change such a link, or runs the linked-repos skill with init, update or install (the global open-editor, open-dir, open-repo, open-cd and open-herdr commands, and the editor open-editor uses).
 argument-hint: init|update|install [editor]
-disable-model-invocation: true
 allowed-tools: ["Read", "Write", "Edit", "Glob", "Grep", "AskUserQuestion", "Bash(git -C:*)", "Bash(git clone:*)", "Bash(cp .env.example .env)", "Bash(ls:*)", "Bash(ln -sfn:*)", "Bash(mkdir -p ~/.local/share/linked-repos)", "Bash(chmod +x:*)", "Bash(command -v:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/linked_config.py:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/context_picker.py:*)", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/ai_config.py set repo-kit repo-tools linked-repos:*)"]
 ---
 

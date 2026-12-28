@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- An agent can start `marketplace-lint` and `marketplace-init` (`disable-model-invocation` removed).
+  `marketplace-init` still asks its questions and shows a dry run before it writes.
+
 ## 0.4.0
 
 - `repo-layout` can be started by an agent (`disable-model-invocation` removed), for example

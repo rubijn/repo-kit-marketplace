@@ -2,7 +2,6 @@
 name: marketplace-lint
 description: Read-only check of a Claude Code / Codex plugin marketplace against a set of marketplace rules — catalog and manifests, skills frontmatter, README inventory, CI, repository layout, one configuration convention (settings under ~/.config/ai, secrets per service, one ai_config.py resolver), and the generic repository tools (validate.py, bump.py, pack.py, vendor.py) being the current release. Use when the user runs the marketplace-lint skill, or asks whether a marketplace follows the rules before a merge or a release.
 argument-hint: "[path]"
-disable-model-invocation: true
 allowed-tools: ["Read", "Glob", "Grep", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/check_marketplace.py:*)", "Bash(claude plugin validate:*)", "Bash(git rev-parse:*)"]
 ---
 

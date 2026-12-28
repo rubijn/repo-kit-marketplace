@@ -2,7 +2,6 @@
 name: worktree-cleanup
 description: Clean up the git worktrees and local branches of the current repository — fetches origin with prune, deletes the worktrees and branches that are merged into the default branch and gone from origin, and for every other one says why it stays (branch still on origin with its ahead/behind status, commits only in this clone, modified or untracked files, stash, a process running in it). Detects squash merges through the merged GitLab MR (glab) or GitHub PR (gh). Use when the user runs the worktree-cleanup skill, or asks to clean up, prune or remove merged worktrees or branches. `install` puts the same check on PATH as `git wt-clean`.
 argument-hint: "[install] [--include-ignored]"
-disable-model-invocation: true
 allowed-tools: ["AskUserQuestion", "Bash(python3 -I ${CLAUDE_SKILL_DIR}/scripts/worktree_cleanup.py:*)", "Bash(git rev-parse:*)", "Bash(git worktree list:*)", "Bash(chmod +x:*)", "Bash(ln -sfn:*)", "Bash(ls:*)", "Bash(command -v:*)"]
 ---
 

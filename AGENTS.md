@@ -96,6 +96,10 @@ claude plugin install <plugin>@repo-kit
   `types/`, tests in `hooks/*.test.tsx`. It starts no process, uses no network and writes no file.
 - **A skill's `description` is its trigger contract**: when it applies, not what it is. No
   `<` or `>` in it (write `{topic}`). The folder name and the frontmatter `name` must match.
+- **An agent can start every skill.** No `SKILL.md` carries `disable-model-invocation: true`
+  (`tools/tests/test_agent_invocable.py` fails otherwise). A skill that writes, spends or deletes is
+  protected by its own steps: it shows what it will do and waits for the user's yes, and its
+  `description` says when it applies.
 - **Bump the version for any change to a plugin**, in the same commit: its `plugin.json`,
   its catalog entry (both must agree) and a section of its `CHANGELOG.md`. Clients load a
   cache keyed by version; an unbumped change is invisible.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- An agent can start `resume` (`disable-model-invocation` removed), when the user asks to resume
+  from a handoff.
+
 ## 0.3.0
 
 - `ask-decisions` can now be started by the agent, not only by the user: it loses
