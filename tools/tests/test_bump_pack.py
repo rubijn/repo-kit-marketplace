@@ -90,6 +90,16 @@ class BumpTest(Base):
         self.assertEqual(after, before.replace('"version": "0.1.0"', '"version": "0.2.0"'))
         self.assertIn("claude plugin tag plugins/alpha", out)
 
+    def test_a_plugin_named_like_its_marketplace_or_an_author(self):
+        catalog = self.root / ".claude-plugin" / "marketplace.json"
+        before = (CATALOG.replace('"name": "test-marketplace"', '"name": "beta",\n  "version": "3.0.0"')
+                  .replace('"owner": {"name": "t"}', '"owner": {"name": "beta"}')
+                  .replace('"source": "./plugins/alpha",', '"source": "./plugins/alpha", "author": {"name": "beta"},'))
+        catalog.write_text(before)
+        self.assertEqual(self.bump("bump", "minor", "beta")[0], 0)
+        self.assertEqual(self.versions()["beta"], ("1.1.0", "1.1.0"))
+        self.assertEqual(catalog.read_text(), before.replace('"version": "1.0.0"', '"version": "1.1.0"'))
+
     def test_external_source_is_ignored(self):
         self.assertNotIn("remote", [p.name for p in bump.load_plugins(self.root)])
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.2
+
+- `bump.py` 1.0.1: a plugin named like its marketplace, the owner or another plugin's author gets
+  its own version raised in the catalog. Before, the first `version` after that name was changed:
+  the marketplace's, or another plugin's. `marketplace-init --update-tools` updates the copy of a
+  marketplace.
+
 ## 0.6.1
 
 - `ai_config.py` 1.1.0: `secrets()` asks an `accounts` command, when one is installed and knows the

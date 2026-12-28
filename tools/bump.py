@@ -43,7 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from validate import SEMVER_RE  # noqa: E402  — same directory, stdlib-only like this file
 
-TOOL_VERSION = "1.0.0"
+TOOL_VERSION = "1.0.1"
 
 CATALOG_REL = ".claude-plugin/marketplace.json"
 MANIFEST_REL = ".claude-plugin/plugin.json"
@@ -141,6 +141,24 @@ def resolve_target(plugin: Plugin, spec: str) -> str:
 # --- writing -----------------------------------------------------------------
 
 
+def entry_span(catalog_text: str, name: str) -> tuple[int, int] | None:
+    """Where the entry of plugin `name` starts and ends in the text of the catalog.
+
+    Searching the text for the name is not enough: the marketplace, its owner or another
+    plugin's author may carry the same one.
+    """
+    array = re.search(r'"plugins"\s*:\s*\[', catalog_text)
+    if not array:
+        return None
+    decoder = json.JSONDecoder()
+    end = array.end()
+    while (start := catalog_text.find("{", end)) != -1:
+        entry, end = decoder.raw_decode(catalog_text, start)
+        if entry.get("name") == name:
+            return start, end
+    return None
+
+
 def set_version(root: Path, plugin: Plugin, new_version: str) -> None:
     """Update plugin.json and the catalog entry together.
 
@@ -161,13 +179,13 @@ def set_version(root: Path, plugin: Plugin, new_version: str) -> None:
 
     catalog_path = root / CATALOG_REL
     catalog_text = catalog_path.read_text(encoding="utf-8")
-    anchor = catalog_text.find(f'"name": "{plugin.name}"')
-    if anchor == -1:
+    span = entry_span(catalog_text, plugin.name)
+    if span is None:
         raise BumpError(f"{plugin.name} has no entry in {CATALOG_REL}")
-    match = re.search(r'("version"\s*:\s*")[^"]+(")', catalog_text[anchor:])
+    match = re.search(r'("version"\s*:\s*")[^"]+(")', catalog_text[span[0]:span[1]])
     if not match:
         raise BumpError(f"the {plugin.name} catalog entry has no 'version' field")
-    start, end = anchor + match.start(), anchor + match.end()
+    start, end = span[0] + match.start(), span[0] + match.end()
     catalog_patched = catalog_text[:start] + f'"version": "{new_version}"' + catalog_text[end:]
 
     manifest_path.write_text(manifest_patched, encoding="utf-8")
