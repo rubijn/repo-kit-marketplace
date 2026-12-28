@@ -15,6 +15,7 @@ catalog (name `repo-kit`); each directory under `plugins/` is one plugin, instal
 | `conventions` | checks a repository against a layout made for agents, migrates it or sets it up (`repo-layout`); checks a plugin marketplace against the marketplace rules (`marketplace-lint`) and scaffolds one that passes them (`marketplace-init`) |
 | `explain` | explains a topic, a repository or code as a text, a diagram page or a web page (`explain-text`, `explain-diagram`, `explain-webpage`); explains one decision record as a page with a fixed shape (`adr-explain`), or shows it in the terminal as a one-screen brief to open part by part (`adr-brief`) |
 | `progress` | shows where a long job is, in a line above the prompt and a pane (`/progress`), from a JSON file the job writes. A mod: hooks modules, no skill, Claude Code only |
+| `journal` | keeps the logbook of a project in `journal/` (`journal`): entries checked against the real conversations, a page whose structure is shared and whose look is a stylesheet of the project, a `SessionStart` reminder that is silent without `journal/journal.json` |
 
 Scope: tools for working in a git repository with agents. A skill that needs something else to
 make sense (a notes vault, a knowledge base, one company's systems) does not belong here.
@@ -95,6 +96,8 @@ claude plugin install <plugin>@repo-kit
 - **Skills only, no `commands/`.** A skill uses `allowed-tools`; an agent uses `tools`. The one
   exception is a mod (`progress`): TypeScript hooks modules under `hooks/`, their state contract in
   `types/`, tests in `hooks/*.test.tsx`. It starts no process, uses no network and writes no file.
+  A plugin may also ship a command hook (`journal`): it runs a script of its skill, never fails and
+  says nothing in a repository that did not ask for it.
 - **A skill's `description` is its trigger contract**: when it applies, not what it is. No
   `<` or `>` in it (write `{topic}`). The folder name and the frontmatter `name` must match.
 - **An agent can start every skill.** No `SKILL.md` carries `disable-model-invocation: true`
