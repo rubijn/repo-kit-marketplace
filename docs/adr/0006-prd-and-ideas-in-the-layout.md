@@ -56,4 +56,4 @@ agents' material, `.ai/`. Two kinds of text come before a decision and have no p
 - [x] `rules.md`, the two templates, and the `AGENTS.md` and `.ai/README.md` templates.
 - [x] `SKILL.md`: check, `fix` group G, `init`.
 - [x] `conventions`: version (minor), README, CHANGELOG; the "Decided and built" line.
-- [ ] Merged.
+- [x] Merged.
