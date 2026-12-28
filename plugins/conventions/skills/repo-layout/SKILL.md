@@ -154,8 +154,8 @@ user approved for this repository's plan (see "Started by an agent").
    the references from **other** repositories that still point to the old paths (search the
    linked repositories of `context.json` if there is one; never edit them). Propose
    a commit (the `commit` skill when it is installed); do not commit or push on your own. When the check reported ENTRY-07
-   `info`, close with the optional ICM line of check (step 5), under the same condition. Never
-   run it yourself: it is slash-only, and its restructure is a second migration that the user
+   `info`, close with the optional ICM line of check (step 5), under the same condition. Do not
+   run it in the same pass: its restructure is a second migration that the user
    starts once this one is committed.
 
 ## init — set up a new repository

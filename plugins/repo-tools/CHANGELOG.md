@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0
+
+- An agent can start `linked-repos` and `worktree-cleanup` (`disable-model-invocation` removed).
+  Both still show what they will change or delete, and wait for the user's yes.
+- `linked-repos`: the section it writes in `CLAUDE.md` / `AGENTS.md` tells the agent to use the
+  skill again, no longer to ask the user to. Run `update` to refresh a section already written.
+
 ## 0.11.2
 
 - `linked-repos`: the section it writes in `CLAUDE.md` / `AGENTS.md` now tells the agent to ask
