@@ -8,6 +8,7 @@ import importlib.util
 import io
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -168,9 +169,10 @@ class Tools(unittest.TestCase):
         ref = self.tmp / "ref"
         shutil.copytree(TOOLS, ref)
         old = (TOOLS / tool).read_bytes()
-        (ref / tool).write_bytes(old.replace(b'TOOL_VERSION = "1.0.0"', b'TOOL_VERSION = "9.9.9"'))
+        version = re.search(rb'(?m)^TOOL_VERSION = "(.+)"$', old).group(1)
+        (ref / tool).write_bytes(old.replace(b'TOOL_VERSION = "%s"' % version, b'TOOL_VERSION = "9.9.9"'))
         releases = json.loads((ref / "releases.json").read_text())
-        releases[tool]["1.0.0"] = hashlib.sha256(old).hexdigest()
+        releases[tool][version.decode()] = hashlib.sha256(old).hexdigest()
         (ref / "releases.json").write_text(json.dumps(releases))
         self.addCleanup(setattr, init, "TOOLS_DIR", init.TOOLS_DIR)
         init.TOOLS_DIR = ref

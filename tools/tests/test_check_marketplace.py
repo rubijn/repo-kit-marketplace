@@ -191,13 +191,14 @@ class Lint(unittest.TestCase):
         self.assertEqual([(lvl, path) for lvl, path, _ in found], [("FAIL", "tools/bump.py")])
 
     def test_tools_older_release_and_local_tool_warn(self):
-        import hashlib, shutil
+        import hashlib, re, shutil
         ref = self.root.parent / "ref"
         shutil.copytree(REPO / "shared/tools", ref)
         old = (ref / "bump.py").read_bytes()
-        (ref / "bump.py").write_bytes(old.replace(b'TOOL_VERSION = "1.0.0"', b'TOOL_VERSION = "9.9.9"'))
+        version = re.search(rb'(?m)^TOOL_VERSION = "(.+)"$', old).group(1)
+        (ref / "bump.py").write_bytes(old.replace(b'TOOL_VERSION = "%s"' % version, b'TOOL_VERSION = "9.9.9"'))
         releases = json.loads((ref / "releases.json").read_text())
-        releases["bump.py"]["1.0.0"] = hashlib.sha256(old).hexdigest()
+        releases["bump.py"][version.decode()] = hashlib.sha256(old).hexdigest()
         (ref / "releases.json").write_text(json.dumps(releases))
         (self.root / "tools/validate.py").write_text("# our own\n")
         found = sorted(self.lint_tools(ref))
