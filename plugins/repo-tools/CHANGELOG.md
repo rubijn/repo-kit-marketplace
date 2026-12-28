@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.1
+
+- `ai_config.py` 1.1.0: `secrets()` asks an `accounts` command, when one is installed and knows the
+  connection, before it reads the secret file. No skill of this plugin reads a secret that way
+  today: the file is kept identical in every marketplace.
+
 ## 0.12.0
 
 - An agent can start `linked-repos` and `worktree-cleanup` (`disable-model-invocation` removed).

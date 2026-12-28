@@ -61,6 +61,12 @@ one JSON file per service, mode 600, that the user fills in their own editor:
 | --- | --- | --- |
 | GitLab | `~/.config/ai/gitlab/default.json` | one entry per instance, keyed by its base URL: `{"https://gitlab.example.com": {"token": "", "user_id": 0, "default": true}}`. Read by `gitlab_auth.py`; `$AI_GITLAB_CONFIG` names another file. Optional: without it, `glab` uses its own login |
 
+`ai_config.secrets()` looks for a key in the environment, then asks the `accounts` command when one
+is installed and knows the connection `<service>/<profile>` (`accounts get <service>/<profile>
+--json` writes `{"VARIABLE": "value"}`, exit code 2 for a connection it does not know), then reads
+the file. The command is optional; `AI_ACCOUNTS=off` turns it off. `gitlab_auth.py` reads its own
+file, which holds several instances, and does not ask it.
+
 A variable of the same name overrides a key, which is how CI works with no file. A secret file
 readable by other users is refused: `chmod 600` it. No component asks for a secret in chat,
 prints one, or reads such a file with `cat`, `source` or the `Read` tool: the script that needs
