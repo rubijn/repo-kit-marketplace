@@ -18,6 +18,8 @@ versioned in the repository; nothing depends on one person's machine or memory.
 | `AGENTS.md` | the entry point for every agent: what the repository is, its commands, its rules, where things are, and a "Decided and built" table |
 | `CLAUDE.md` | one line, `@AGENTS.md`, then Claude Code specifics only |
 | `docs/adr/` | decision records `NNNN-<slug>.md`, each accepted one with a `Tasks` checklist: an unticked task is not built |
+| `docs/prd/` | optional: product requirement documents `NNNN-<slug>.md`, what a product should be, before its decision records |
+| `docs/ideas/` | optional: ideas nobody has decided yet, `NNNN-<slug>.md`, each with a date or an event that brings it back |
 | `.ai/` | the agents' working material, versioned: `prompts/`, `handoff/`, `work/`, `migrations/`, `proposals/`, `resources/`, `explain/` |
 
 Every rule has an ID, a severity and its reason in
@@ -41,7 +43,7 @@ python3 -I skills/repo-layout/scripts/check_layout.py <path>
 ```
 
 A ticked task is never invented to make the check pass: the skill ticks an item only when it
-can point to evidence in the repository, and never changes the status of a decision record.
+can point to evidence in the repository, and never changes the status of a decision record, a PRD or an idea.
 
 ## Marketplaces
 

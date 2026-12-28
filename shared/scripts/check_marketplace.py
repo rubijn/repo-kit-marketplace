@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# check_marketplace 2.1.1 - edit shared/scripts/check_marketplace.py only; tools/sync-shared.py writes the copies
+# check_marketplace 2.2.0 - edit shared/scripts/check_marketplace.py only; tools/sync-shared.py writes the copies
 """Check a Claude Code / Codex plugin marketplace against the marketplace rules.
 
 The rules, their IDs and the reason for each are in ../references/marketplace-rules.md.
@@ -292,6 +292,7 @@ def check_layout(root: Path, layout: Path | None, rep: Report) -> None:
     module.check_okf(root, entry, lay)
     module.check_ai(root, lay)
     module.check_adrs(root, lay)
+    module.check_records(root, entry, lay)
     module.check_state(entry, lay)
     for f in lay.findings:
         if f.severity == "error":
