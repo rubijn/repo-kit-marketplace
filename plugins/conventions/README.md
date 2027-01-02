@@ -45,6 +45,21 @@ python3 -I skills/repo-layout/scripts/check_layout.py <path>
 A ticked task is never invented to make the check pass: the skill ticks an item only when it
 can point to evidence in the repository, and never changes the status of a decision record, a PRD or an idea.
 
+## The `idea` skill
+
+| Command | Does |
+| --- | --- |
+| `/conventions:idea {the idea}` | writes the idea in `docs/ideas/NNNN-<slug>.md` of the current repository, with the status `Raw` and a date to read it again (14 days later unless you give one) |
+
+Saying "note the idea: …" does the same. The skill follows `docs/ideas/README.md` when the repository
+has one, adds to an idea that is already there instead of writing it twice, marks what you did not
+say as "not said yet", and never commits. To type `/idea` without the prefix, in every project, link
+the skill folder into `~/.claude/skills/`:
+
+```bash
+ln -s "$PWD/skills/idea" ~/.claude/skills/idea
+```
+
 ## Marketplaces
 
 Two skills for the maintainer of a Claude Code / Codex plugin marketplace.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0
+
+- New skill `idea`: writes an idea down in `docs/ideas/` of the current repository, in the form
+  `repo-layout` checks (IDEA-01 to IDEA-05), when the user runs it or says "note the idea".
+- The template of an idea is now a shared file, copied into `repo-layout` and `idea`.
+
 ## 0.6.3
 
 - `vendor.py` 1.1.1: the head of `VENDOR.md` no longer calls every component third-party, which was

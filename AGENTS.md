@@ -12,7 +12,7 @@ catalog (name `repo-kit`); each directory under `plugins/` is one plugin, instal
 | --- | --- |
 | `repo-tools` | links a project to other repositories and opens them from the terminal (`linked-repos`); deletes merged worktrees and branches (`worktree-cleanup`); commits and opens a merge or pull request (`commit`, `commit-mr`); moves a project with its Claude Code state (`claude-move`); adds a herdr workspace with an agent and a shell for a repository (`herdr-add`) |
 | `session` | says where the project stands (`whereami`), resumes from a handoff memo (`resume`), puts pending decisions to the user one dialog each (`ask-decisions`) |
-| `conventions` | checks a repository against a layout made for agents, migrates it or sets it up (`repo-layout`); checks a plugin marketplace against the marketplace rules (`marketplace-lint`) and scaffolds one that passes them (`marketplace-init`) |
+| `conventions` | checks a repository against a layout made for agents, migrates it or sets it up (`repo-layout`); writes an idea down in `docs/ideas/` (`idea`); checks a plugin marketplace against the marketplace rules (`marketplace-lint`) and scaffolds one that passes them (`marketplace-init`) |
 | `explain` | explains a topic, a repository or code as a text, a diagram page or a web page (`explain-text`, `explain-diagram`, `explain-webpage`); explains one decision record as a page with a fixed shape (`adr-explain`), or shows it in the terminal as a one-screen brief to open part by part (`adr-brief`) |
 | `progress` | shows where a long job is, in a line above the prompt and a pane (`/progress`), from a JSON file the job writes. A mod: hooks modules, no skill, Claude Code only |
 | `journal` | keeps the logbook of a project in `journal/` (`journal`): entries checked against the real conversations, a page whose structure is shared and whose look is a stylesheet of the project, a `SessionStart` reminder that is silent without `journal/journal.json` |
@@ -133,7 +133,7 @@ The rules a change must keep:
 - **Shared today**: `scripts/ai_config.py`, `references/config.md` (configuration);
   `scripts/gitlab_auth.py`, `scripts/glab_run.py` (GitLab access per instance, and `glab_run.py
   wait`, the one way to follow a pipeline: no hand-written polling loop in a skill; tests in
-  `tools/tests/test_gitlab_auth.py`); `references/commit-message.md`; `scripts/render.py` (the
+  `tools/tests/test_gitlab_auth.py`); `references/commit-message.md`; `references/templates/idea.template.md` (the form of an idea, for `repo-layout` and `idea`); `scripts/render.py` (the
   headless page check of the `explain` skills); `scripts/context_picker.py` (reads a project's `context.json` merged with `context.local.json`, for `linked-repos` and `herdr-add`); `scripts/check_layout.py` (the layout check, for
   `repo-layout` and the two marketplace skills); `scripts/check_marketplace.py` and
   `references/marketplace-rules.md` (the marketplace rules, tests in

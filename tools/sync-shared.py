@@ -45,6 +45,8 @@ COPIES: dict[str, tuple[str, ...]] = {
     "scripts/glab_run.py": ("plugins/repo-tools/skills/commit-mr",
                             "plugins/repo-tools/skills/worktree-cleanup",
                             "plugins/session/skills/whereami"),
+    "references/templates/idea.template.md": ("plugins/conventions/skills/repo-layout",
+                                              "plugins/conventions/skills/idea"),
     "references/commit-message.md": ("plugins/repo-tools/skills/commit",
                                      "plugins/repo-tools/skills/commit-mr"),
     "scripts/render.py": ("plugins/explain/skills/explain-diagram",
