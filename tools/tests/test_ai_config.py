@@ -256,6 +256,18 @@ class Accounts(Base):
         self.assertEqual((s["T_API_KEY"], s.source, self.stderr), (SECRET_VALUE, "accounts svc/main", ""))
         self.assertNotIn(SECRET_VALUE, repr(s))
 
+    def test_a_missing_key_names_the_command_when_accounts_is_there(self):
+        self.install("sys.exit(3)")
+        for create in (False, True):
+            with self.subTest(create=create), self.assertRaises(ai_config.ActionNeeded) as caught:
+                self.read(create=create)
+            self.assertIn("run `accounts connect svc/main` in your own terminal, or ", str(caught.exception))
+
+    def test_a_missing_key_does_not_name_an_absent_command(self):
+        with self.assertRaises(ai_config.ActionNeeded) as caught:
+            self.read(create=False)
+        self.assertNotIn("connect", str(caught.exception))
+
     def test_environment_wins_and_accounts_is_not_called(self):
         self.install(f"open({str(self.root / 'called')!r}, 'w')")
         self.env["T_API_KEY"] = "from-env"

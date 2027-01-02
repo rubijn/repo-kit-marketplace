@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1
+
+- `marketplace-init` and `marketplace-lint` carry `ai_config.py` 1.1.1: when a key is missing, the message also gives the
+  `accounts connect <service>/<name>` command when `accounts` is installed.
+
 ## 0.7.0
 
 - New skill `idea`: writes an idea down in `docs/ideas/` of the current repository, in the form
