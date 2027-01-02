@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.1
+
+- `ai_config.py` 1.1.1: when a key is missing, the message of `linked-repos`, `commit-mr` and `herdr-add` also gives the
+  `accounts connect <service>/<name>` command when `accounts` is installed, before the file to fill in.
+
 ## 0.13.0
 
 - `herdr-add` no longer stops with an error when the repository is already open: it opens the git
